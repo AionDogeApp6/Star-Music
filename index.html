@@ -416,3 +416,55 @@
     </div>
   </div>
 
+<!-- MODAL: Panel de Administración Completo -->
+  <div id="adminPanelModal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/90 p-3 sm:p-6 backdrop-blur-sm">
+    <div class="surface-elevated flex h-[92vh] w-full max-w-5xl flex-col overflow-hidden">
+      <div class="flex items-center justify-between border-b border-white/[0.08] bg-[#121216] px-5 py-3.5">
+        <div>
+          <h3 class="text-base font-bold text-[#f4f4f5]">Panel Admin — Star Music</h3>
+          <p class="text-[11px] text-[#a1a1aa]">Marca, seguridad, secciones, publicidad, boletos y respaldo JSON.</p>
+        </div>
+        <button type="button" onclick="app.closeModal('adminPanelModal')" class="rounded-lg border border-white/[0.1] bg-[#1a1a20] px-3 py-1.5 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b]">Cerrar</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-6">
+        <!-- Respaldo JSON y Firebase -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div class="surface-card p-4 space-y-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Respaldo del sistema (.json)</h4>
+            <p class="text-xs text-[#a1a1aa]">Exporta o importa el catálogo, boletos, secciones, anuncios y métricas.</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="exportJsonBtn" type="button" class="rounded-lg bg-[#f59e0b] px-4 py-2 text-xs font-semibold text-[#09090b] hover:brightness-110 transition">Exportar JSON</button>
+              <label class="cursor-pointer rounded-lg border border-white/[0.1] bg-[#1a1a20] px-4 py-2 text-xs font-semibold text-[#f4f4f5] hover:bg-[#24242b] transition">
+                Importar JSON
+                <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="surface-card p-4 space-y-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Firebase Realtime Database (Opcional)</h4>
+            <textarea id="firebaseCfgInput" rows="2" placeholder='{"apiKey":"...","databaseURL":"https://..."}' class="w-full rounded-lg border border-white/[0.08] bg-[#09090b] p-2 font-mono text-[11px] text-[#f4f4f5] outline-none focus:border-[#f59e0b]"></textarea>
+            <div class="flex gap-2">
+              <button id="saveFirebaseBtn" type="button" class="rounded-lg bg-[#1a1a20] border border-white/[0.1] px-3 py-1.5 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b]">Guardar Firebase</button>
+              <button id="clearFirebaseBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium text-[#a1a1aa] hover:text-white">Solo Local Sync</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Marca y Contraseña -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <form id="adminBrandForm" class="surface-card p-4 space-y-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Personalizar sitio</h4>
+            <input id="adminSiteTitle" type="text" placeholder="Nombre de la plataforma" class="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <input id="adminSiteSlogan" type="text" placeholder="Eslogan" class="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <button type="submit" class="w-full rounded-lg bg-[#f59e0b] py-2 text-xs font-semibold text-[#09090b]">Guardar marca</button>
+          </form>
+
+          <form id="adminPassForm" class="surface-card p-4 space-y-3">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Cambiar contraseña admin</h4>
+            <input id="adminNewPass" type="password" required minlength="4" placeholder="Nueva contraseña" class="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <input id="adminConfirmPass" type="password" required minlength="4" placeholder="Confirmar nueva contraseña" class="w-full rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <button type="submit" class="w-full rounded-lg border border-white/[0.1] bg-[#1a1a20] py-2 text-xs font-semibold text-[#f4f4f5] hover:bg-[#24242b]">Actualizar contraseña</button>
+          </form>
+        </div>
