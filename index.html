@@ -638,3 +638,517 @@
           }
         ]
       };
+
+// IndexedDB helper con cálculo de espacio y liberación
+      const dbHelper = {
+        db: null,
+        init() {
+          return new Promise((resolve) => {
+            try {
+              if (!window.indexedDB) return resolve(null);
+              const req = indexedDB.open('StarMusicProDB_v3', 1);
+              req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains('blobs')) {
+                  db.createObjectStore('blobs', { keyPath: 'id' });
+                }
+              };
+              req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+              req.onerror = () => resolve(null);
+            } catch {
+              resolve(null);
+            }
+          });
+        },
+        saveBlob(id, file) {
+          return new Promise((resolve) => {
+            if (!this.db) return resolve(false);
+            try {
+              const tx = this.db.transaction('blobs', 'readwrite');
+              tx.objectStore('blobs').put({ id, blob: file, size: file.size || 0 });
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        },
+        getBlob(id) {
+          return new Promise((resolve) => {
+            if (!this.db) return resolve(null);
+            try {
+              const tx = this.db.transaction('blobs', 'readonly');
+              const req = tx.objectStore('blobs').get(id);
+              req.onsuccess = () => resolve(req.result ? req.result.blob : null);
+              req.onerror = () => resolve(null);
+            } catch {
+              resolve(null);
+            }
+          });
+        },
+        getEstimatedBytes() {
+          return new Promise((resolve) => {
+            if (!this.db) return resolve(0);
+            try {
+              const tx = this.db.transaction('blobs', 'readonly');
+              const req = tx.objectStore('blobs').getAll();
+              req.onsuccess = () => {
+                const total = (req.result || []).reduce((acc, r) => acc + (r.size || (r.blob ? r.blob.size : 0)), 0);
+                resolve(total);
+              };
+              req.onerror = () => resolve(0);
+            } catch {
+              resolve(0);
+            }
+          });
+        },
+        clearAllBlobs() {
+          return new Promise((resolve) => {
+            if (!this.db) return resolve(false);
+            try {
+              const tx = this.db.transaction('blobs', 'readwrite');
+              tx.objectStore('blobs').clear();
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch {
+              resolve(false);
+            }
+          });
+        }
+      };
+
+      // Estado en memoria
+      let state = loadState();
+      let userReacts = loadJson(USER_REACT_KEY, {});
+      let currentView = 'inicio'; // inicio | explorar | boletos | perfil
+      let activeSection = 'todo';
+      let searchQuery = '';
+      let activeMediaId = null;
+      let isPlaying = false;
+      let shuffleMode = false;
+      let repeatMode = 'off'; // off | list | one
+      let queue = [];
+      let objectUrls = {};
+      let logoTaps = 0;
+      let logoTapTimer = null;
+      let currentShare = { title: 'Star Music', text: '', url: '' };
+      let broadcast = null;
+
+      try {
+        if ('BroadcastChannel' in window) broadcast = new BroadcastChannel(SYNC_CHANNEL);
+      } catch {}
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function clone(obj) {
+        try { return JSON.parse(JSON.stringify(obj)); } catch { return obj; }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) return clone(defaultState);
+          return Object.assign(clone(defaultState), JSON.parse(raw));
+        } catch {
+          return clone(defaultState);
+        }
+      }
+
+      function saveState(sync = true) {
+        try {
+  
+localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch {
+          toast('Almacenamiento local lleno.', 'error');
+        }
+        if (sync && broadcast) {
+          try { broadcast.postMessage({ type: 'SYNC', state }); } catch {}
+        }
+        syncFirebase();
+      }
+
+      function saveReacts() {
+        try { localStorage.setItem(USER_REACT_KEY, JSON.stringify(userReacts)); } catch {}
+      }
+
+      function syncFirebase() {
+        try {
+          const raw = localStorage.getItem(FIREBASE_KEY);
+          if (!raw) return;
+          const cfg = JSON.parse(raw);
+          if (cfg && cfg.databaseURL) {
+            const url = cfg.databaseURL.replace(/\/$/, '') + '/starMusicPro.json';
+            fetch(url, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                brand: state.brand,
+                sections: state.sections,
+                ads: state.ads,
+                ticketEvents: state.ticketEvents,
+                updatedAt: Date.now()
+              })
+            }).catch(() => {});
+          }
+        } catch {}
+      }
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[m]);
+      }
+
+      function fmtTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function fmtBytes(bytes) {
+        if (!bytes) return '0 MB';
+        const mb = bytes / (1024 * 1024);
+        return mb < 0.01 ? `${(bytes / 1024).toFixed(1)} KB` : `${mb.toFixed(2)} MB`;
+      }
+
+      // Toast discreto de 2 segundos
+      function toast(msg, type = 'info') {
+        const box = document.getElementById('toastContainer');
+        if (!box) return;
+        const el = document.createElement('div');
+        const styles = {
+          info: 'bg-[#1a1a20] border-white/[0.12] text-[#f4f4f5]',
+          success: 'bg-[#12241c] border-emerald-500/40 text-emerald-200',
+          error: 'bg-[#2a1418] border-rose-500/40 text-rose-200'
+        };
+        el.className = `toast-item rounded-full border px-4 py-2 text-xs font-medium shadow-xl backdrop-blur-md ${styles[type] || styles.info}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2000);
+      }
+
+      // Extraer color dominante con canvas oculto de 10x10 px
+      function applyAmbientColorFromImage(src) {
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const canvas = document.getElementById('colorExtractorCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 10, 10);
+            const data = ctx.getImageData(0, 0, 10, 10).data;
+            let r = 0, g = 0, b = 0, count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] > 128) {
+                r += data[i];
+                g += data[i + 1];
+                b += data[i + 2];
+                count++;
+              }
+            }
+            if (count > 0) {
+              r = Math.min(255, Math.round((r / count) * 1.15));
+              g = Math.min(255, Math.round((g / count) * 1.15));
+              b = Math.min(255, Math.round((b / count) * 1.15));
+              document.documentElement.style.setProperty('--ambient-rgb', `${r}, ${g}, ${b}`);
+            }
+          };
+          img.src = src;
+        } catch {}
+      }
+
+// MediaSession API (pantalla de bloqueo en móvil/Android)
+      function updateMediaSession(item) {
+        try {
+          if (!('mediaSession' in navigator) || !item) return;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: item.title || 'Star Music',
+            artist: item.author || 'Creador',
+            album: state.brand.title || 'Star Music',
+            artwork: item.poster ? [{ src: item.poster, sizes: '512x512', type: 'image/svg+xml' }] : []
+          });
+          navigator.mediaSession.setActionHandler('play', () => togglePlayPause());
+          navigator.mediaSession.setActionHandler('pause', () => togglePlayPause());
+          navigator.mediaSession.setActionHandler('previoustrack', () => stepTrack(-1));
+          navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
+        } catch {}
+      }
+
+      function applyBrand() {
+        document.getElementById('headerBrandTitle').textContent = state.brand.title || 'Star Music';
+        document.title = `${state.brand.title || 'Star Music'} — Streaming`;
+        const name = state.user?.name || 'Invitado';
+        document.getElementById('headerUserName').textContent = name;
+        document.getElementById('headerAvatar').textContent = name.charAt(0).toUpperCase() || 'I';
+      }
+
+      function updateNavHighlight() {
+        document.querySelectorAll('#bottomNav button[data-nav]').forEach((btn) => {
+          const isAct = btn.getAttribute('data-nav') === currentView;
+          btn.classList.toggle('text-[#f59e0b]', isAct);
+          btn.classList.toggle('text-[#a1a1aa]', !isAct);
+        });
+      }
+
+      function renderSectionsNav() {
+        const nav = document.getElementById('sectionsNav');
+        const strip = document.getElementById('sectionsStrip');
+        strip.classList.toggle('hidden', currentView === 'boletos' || currentView === 'perfil');
+
+        nav.innerHTML = state.sections.map((s) => {
+          const active = activeSection === s.id;
+          return `<button type="button" onclick="app.setSection('${s.id}')" class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+            active
+              ? 'bg-[#f4f4f5] text-[#09090b] font-semibold'
+              : 'bg-[#1a1a20] text-[#f4f4f5] hover:bg-[#27272a]'
+          }">${esc(s.name)}</button>`;
+        }).join('');
+
+        const sel = document.getElementById('uploadSection');
+        if (sel) {
+          sel.innerHTML = state.sections
+            .filter((s) => s.id !== 'todo')
+            .map((s) => `<option value="${s.id}">${esc(s.name)}</option>`)
+            .join('');
+        }
+      }
+
+      function renderAds() {
+        const area = document.getElementById('adBannerArea');
+        if (currentView !== 'inicio' || !state.ads.length) {
+          area.innerHTML = '';
+          return;
+        }
+        const ad = state.ads[0];
+        area.innerHTML = `
+          <div class="surface-card flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div class="space-y-0.5">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-[#f59e0b]">Patrocinado • Star Music</span>
+              <h4 class="text-sm font-semibold text-[#f4f4f5]">${esc(ad.title)}</h4>
+              <p class="text-xs text-[#a1a1aa]">${esc(ad.desc)}</p>
+            </div>
+            <a href="${esc(ad.link)}" target="_blank" rel="noopener noreferrer" class="shrink-0 rounded-full border border-white/[0.12] bg-[#1a1a20] px-4 py-1.5 text-center text-xs font-semibold text-[#f4f4f5] hover:bg-[#27272a] transition">${esc(ad.btnText || 'Abrir')}</a>
+          </div>`;
+      }
+
+function getFilteredMedia() {
+        let list = [...state.media];
+        if (activeSection !== 'todo') {
+          list = list.filter((m) => m.sectionId === activeSection || (activeSection === 'musica' && m.type === 'audio') || (activeSection === 'videos' && m.type === 'video'));
+        }
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          list = list.filter((m) =>
+            (m.title || '').toLowerCase().includes(q) ||
+            (m.author || '').toLowerCase().includes(q) ||
+            (m.sectionId || '').toLowerCase().includes(q)
+          );
+        }
+        if (currentView === 'explorar') {
+          list.sort((a, b) => (b.plays || 0) - (a.plays || 0));
+        }
+        return list;
+      }
+
+      function renderView() {
+        const area = document.getElementById('viewContentArea');
+        updateNavHighlight();
+        renderSectionsNav();
+        renderAds();
+
+        if (currentView === 'boletos') {
+          renderBoletosView(area);
+          return;
+        }
+        if (currentView === 'perfil') {
+          renderPerfilView(area);
+          return;
+        }
+
+        const items = getFilteredMedia();
+        if (!items.length) {
+          area.innerHTML = `<div class="surface-card p-10 text-center space-y-2">
+            <p class="text-sm font-semibold text-[#f4f4f5]">No se encontró contenido</p>
+            <p class="text-xs text-[#a1a1aa]">Prueba con otra búsqueda o sube un archivo MP3/MP4 local.</p>
+          </div>`;
+          return;
+        }
+
+        // Grid limpio estilo YouTube: solo 3 datos principales en cada tarjeta
+        area.innerHTML = `
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            ${items.map((item) => {
+              const starCount = item.reactions?.star || 0;
+              return `
+              <article class="group flex flex-col gap-2.5">
+                <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#121216] cursor-pointer" onclick="app.playMedia('${item.id}')">
+                  <img src="${esc(item.poster)}" alt="${esc(item.title)}" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]" />
+                  <span class="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-[#f4f4f5]">${esc(item.duration || (item.type === 'video' ? 'MP4' : 'MP3'))}</span>
+                  <button type="button" onclick="event.stopPropagation(); app.addToQueue('${item.id}')" class="absolute top-2 right-2 rounded-full bg-black/75 px-2 py-1 text-[10px] font-semibold text-[#f4f4f5] opacity-0 group-hover:opacity-100 hover:bg-[#f59e0b] hover:text-[#09090b] transition" title="Añadir a cola">+ Cola</button>
+                </div>
+                <div class="flex items-start justify-between gap-2 px-0.5">
+                  <div class="min-w-0 cursor-pointer" onclick="app.playMedia('${item.id}')">
+                    <h3 class="truncate text-sm font-semibold text-[#f4f4f5] group-hover:text-white">${esc(item.title)}</h3>
+                    <p class="truncate text-xs text-[#a1a1aa]">${esc(item.author)}</p>
+                    <p class="text-[11px] text-[#71717a] mt-0.5">${item.plays || 0} reproducciones • <span class="text-[#f59e0b]">★ ${starCount}</span></p>
+                  </div>
+                </div>
+              </article>`;
+            }).join('')}
+          </div>`;
+      }
+
+      function renderBoletosView(area) {
+        const events = state.ticketEvents || [];
+        const issued = state.issuedTickets || [];
+        area.innerHTML = `
+          <div class="space-y-6">
+            <div class="space-y-3">
+              <h2 class="text-lg font-bold tracking-tight text-[#f4f4f5]">Boletos y Eventos</h2>
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                ${events.map((ev) => `
+                  <div class="surface-card p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#f59e0b]">Acceso digital</span>
+                        <span class="text-xs font-semibold text-emerald-400">${esc(ev.price)}</span>
+                      </div>
+                      <h3 class="text-base font-bold text-[#f4f4f5]">${esc(ev.title)}</h3>
+                      <p class="text-xs text-[#a1a1aa]">${esc(ev.creator)} • ${esc(ev.date)}</p>
+                    </div>
+                    <button type="button" onclick="app.issueTicket('${ev.id}')" class="w-full rounded-lg bg-[#f59e0b] py-2 text-xs font-semibold text-[#09090b] hover:brightness-110 transition">Obtener boleto digital</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+<div class="space-y-3">
+              <h3 class="text-sm font-semibold text-[#f4f4f5]">Mis Boletos (${issued.length})</h3>
+              ${issued.length === 0
+                ? '<div class="surface-card p-6 text-center text-xs text-[#a1a1aa]">Aún no tienes boletos emitidos.</div>'
+                : `<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    ${issued.map((tk) => `
+                      <div class="surface-card p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                          <div>
+                            <h4 class="text-sm font-bold text-[#f4f4f5]">${esc(tk.title)}</h4>
+                            <p class="text-xs text-[#a1a1aa]">Titular: ${esc(tk.holder)} • ${esc(tk.date)}</p>
+                          </div>
+                          <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${tk.status === 'Canjeado' ? 'bg-zinc-800 text-zinc-400' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'}">${esc(tk.status)}</span>
+                        </div>
+                        <div class="rounded-lg bg-[#09090b] border border-white/[0.06] px-3 py-2 flex items-center justify-between">
+                          <span class="text-[10px] uppercase text-[#71717a]">Código</span>
+                          <span class="font-mono text-sm font-bold tracking-wider text-[#f59e0b]">${esc(tk.code)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                          <button type="button" onclick="app.downloadTicketTxt('${tk.code}')" class="rounded-lg border border-white/[0.1] bg-[#1a1a20] py-1.5 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b]">Descargar .txt</button>
+                          <button type="button" onclick="app.shareTicketWa('${tk.code}')" class="rounded-lg bg-emerald-600 py-1.5 text-xs font-medium text-white hover:bg-emerald-500">WhatsApp</button>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`
+              }
+            </div>
+          </div>`;
+      }
+
+      async function renderPerfilView(area) {
+        const bytes = await dbHelper.getEstimatedBytes();
+        const totalPlays = state.media.reduce((a, b) => a + (b.plays || 0), 0);
+        const creatorsMap = {};
+        state.media.forEach((m) => {
+          const k = m.author || 'Anónimo';
+          if (!creatorsMap[k]) creatorsMap[k] = { name: k, plays: 0, stars: 0 };
+          creatorsMap[k].plays += m.plays || 0;
+          creatorsMap[k].stars += m.reactions?.star || 0;
+        });
+        const ranking = Object.values(creatorsMap).sort((a, b) => b.plays - a.plays);
+
+        area.innerHTML = `
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="surface-card p-5 space-y-4">
+                <div class="flex items-center gap-3">
+                  <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#f59e0b]/20 text-lg font-bold text-[#f59e0b]">${esc((state.user?.name || 'I').charAt(0).toUpperCase())}</div>
+                  <div>
+                    <h2 class="text-base font-bold text-[#f4f4f5]">${esc(state.user?.name || 'Invitado')}</h2>
+                    <p class="text-xs text-[#a1a1aa]">${esc(state.user?.email || 'Modo invitado')}</p>
+                  </div>
+                </div>
+<button type="button" onclick="app.openModal('onboardingModal')" class="w-full rounded-lg border border-white/[0.1] bg-[#1a1a20] py-2 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b]">Editar perfil</button>
+              </div>
+
+              <!-- Gestión inteligente de almacenamiento IndexedDB -->
+              <div class="surface-card p-5 space-y-3">
+                <h3 class="text-sm font-semibold text-[#f4f4f5]">Almacenamiento local (IndexedDB)</h3>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-[#a1a1aa]">Espacio estimado usado:</span>
+                  <strong class="text-[#f59e0b]">${fmtBytes(bytes)}</strong>
+                </div>
+                <p class="text-[11px] text-[#71717a]">Libera los archivos MP3/MP4 pesados guardados en el dispositivo sin borrar tu catálogo, historial ni listas.</p>
+                <button type="button" onclick="app.freeLocalStorage()" class="w-full rounded-lg border border-white/[0.1] bg-[#1a1a20] py-2 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b] transition">Liberar copias locales</button>
+              </div>
+            </div>
+
+            <!-- Ranking de Creadores -->
+            <div class="lg:col-span-7">
+              <div class="surface-card p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-[#f4f4f5]">Ranking de Creadores</h3>
+                  <span class="text-xs text-[#a1a1aa]">${totalPlays} plays totales</span>
+                </div>
+                <div class="space-y-2">
+                  ${ranking.map((c, idx) => `
+                    <div class="flex items-center justify-between rounded-lg bg-[#09090b] border border-white/[0.06] px-3.5 py-2.5">
+                      <div class="flex items-center gap-3">
+                        <span class="w-5 text-center text-xs font-bold ${idx === 0 ? 'text-[#f59e0b]' : 'text-[#71717a]'}">${idx + 1}</span>
+                        <div>
+                          <p class="text-sm font-semibold text-[#f4f4f5]">${esc(c.name)}</p>
+                          <p class="text-[11px] text-[#a1a1aa]">★ ${c.stars} Star reacciones</p>
+                        </div>
+                      </div>
+                      <span class="text-xs font-semibold text-[#f4f4f5] tabular-nums">${c.plays} plays</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderQueue() {
+        const box = document.getElementById('queueListContainer');
+        document.getElementById('queueCountBadge').textContent = `(${queue.length})`;
+        if (!queue.length) {
+          box.innerHTML = `<p class="p-4 text-center text-xs text-[#71717a]">La cola está vacía. Pulsa "+ Cola" en cualquier tarjeta.</p>`;
+          return;
+        }
+        box.innerHTML = queue.map((id, idx) => {
+          const item = state.media.find((m) => m.id === id);
+          if (!item) return '';
+          const isCur = item.id === activeMediaId;
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-lg p-2 transition ${isCur ? 'bg-[#f59e0b]/15 border border-[#f59e0b]/30' : 'hover:bg-white/[0.04]'}">
+              <div class="flex min-w-0 flex-1 items-center gap-2.5 cursor-pointer" onclick="app.playMedia('${item.id}')">
+                <img src="${esc(item.poster)}" alt="" class="h-10 w-16 shrink-0 rounded object-cover bg-black" />
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-semibold ${isCur ? 'text-[#f59e0b]' : 'text-[#f4f4f5]'}">${esc(item.title)}</p>
+                  <p class="truncate text-[11px] text-[#a1a1aa]">${esc(item.author)}</p>
+                </div>
+              </div>
+              <button type="button" onclick="app.removeFromQueue(${idx})" class="p-1 text-xs text-[#71717a] hover:text-white" title="Quitar">✕</button>
+            </div>`;
+        }).join('');
+      }
