@@ -13,6 +13,8 @@
     --text: #f4f4f6;
     --muted: #a1a1aa;
     --accent: #f59e0b;
+    --danger: #ef4444;
+    --ok: #10b981;
     --ambient: rgba(245, 158, 11, 0.14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -33,10 +35,7 @@
     border-bottom: 1px solid var(--border);
     padding: 10px 14px; display: flex; align-items: center; gap: 10px;
   }
-  .brand {
-    display: flex; align-items: center; gap: 9px;
-    cursor: pointer; user-select: none; touch-action: manipulation; flex-shrink: 0;
-  }
+  .brand { display: flex; align-items: center; gap: 9px; cursor: pointer; user-select: none; flex-shrink: 0; }
   .brand svg { width: 28px; height: 28px; }
   .brand-name { font-size: 1.05rem; font-weight: 700; }
   .brand-name span { color: var(--accent); }
@@ -76,7 +75,7 @@
     display: flex; justify-content: space-between; pointer-events: none;
   }
   .badge {
-    background: rgba(10, 10, 12, 0.78); border: 1px solid var(--border);
+    background: rgba(10, 10, 12, 0.82); border: 1px solid var(--border);
     color: var(--accent); font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
   }
   .watch-body { padding: 12px 14px; }
@@ -118,8 +117,9 @@
   .card-info { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .card-title { font-size: 0.93rem; font-weight: 600; cursor: pointer; }
   .card-meta { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
-  .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
-  .card-actions button { flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+  .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+  .card-actions button { flex: 1; min-width: 56px; padding: 6px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
+  .card-actions .btn-del { color: #fca5a5; border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); }
 
   .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .muted { color: var(--muted); font-size: 0.82rem; }
@@ -178,7 +178,7 @@
   </div>
   <div class="search-wrap">
     <span style="color:var(--muted);">⌕</span>
-    <input type="search" id="searchInput" placeholder="Buscar canciones, videos, creadores..." />
+    <input type="search" id="searchInput" placeholder="Buscar canciones, videos, películas..." />
   </div>
   <button type="button" class="icon-btn" id="btnExitTop" title="Salir de Star">⏻</button>
 </header>
@@ -193,7 +193,7 @@
       <audio id="watchAudio" preload="metadata"></audio>
       <div class="watch-overlay">
         <span class="badge" id="watchBadge">Reproduciendo</span>
-        <span class="badge" id="firebaseBadge">Nube</span>
+        <span class="badge" id="firebaseBadge">Local</span>
       </div>
     </div>
     <div class="watch-body">
@@ -220,6 +220,7 @@
           <input type="range" id="volBar" class="range" min="0" max="1" step="0.05" value="1" style="width:74px;" />
           <button type="button" class="ctrl-btn" id="btnFullscreen">⛶</button>
           <button type="button" class="ctrl-btn" id="btnShareCurrent">↗</button>
+          <button type="button" class="ctrl-btn hidden" id="btnDeleteCurrent" style="color:#fca5a5;">🗑 Borrar</button>
         </div>
       </div>
       <div class="reactions-bar" id="watchReactions"></div>
@@ -251,6 +252,7 @@
       <h3>Perfil de Usuario / Creador</h3>
       <div class="field" style="margin-top:8px;"><label>Nombre o seudónimo</label><input type="text" id="profileNameInput" /></div>
       <div class="field"><label>Correo electrónico</label><input type="email" id="profileEmailInput" /></div>
+      <div class="muted" style="margin-bottom:8px;">ID de creador: <span id="ownerIdLabel">—</span></div>
       <button type="button" class="btn-block" id="btnSaveProfile">Guardar Perfil</button>
     </div>
     <div class="panel-box">
@@ -286,13 +288,13 @@
 <div class="modal-backdrop" id="uploadModal">
   <div class="modal">
     <div class="modal-head"><h3>Subir Contenido</h3><button type="button" class="icon-btn" data-close="uploadModal">✕</button></div>
-    <div class="field"><label>Título</label><input type="text" id="upTitle" placeholder="Nombre de la canción o video" /></div>
+    <div class="field"><label>Título</label><input type="text" id="upTitle" placeholder="Canción, video o película" /></div>
     <div class="row-2">
-      <div class="field"><label>Tipo</label><select id="upType"><option value="audio">Audio (MP3)</option><option value="video">Video (MP4)</option></select></div>
+      <div class="field"><label>Tipo</label><select id="upType"><option value="audio">Audio (MP3)</option><option value="video">Video / Película (MP4)</option></select></div>
       <div class="field"><label>Sección</label><select id="upSection"></select></div>
     </div>
-    <div class="field"><label>Archivo local (IndexedDB)</label><input type="file" id="upFile" accept="audio/*,video/*" /></div>
-    <div class="field"><label>O enlace directo MP3/MP4</label><input type="url" id="upUrl" placeholder="https://.../archivo.mp3" /></div>
+    <div class="field"><label>Archivo local (solo este dispositivo)</label><input type="file" id="upFile" accept="audio/*,video/*" /></div>
+    <div class="field"><label>O enlace directo MP3/MP4 (recomendado para compartir)</label><input type="url" id="upUrl" placeholder="https://.../archivo.mp4" /></div>
     <div class="field"><label>URL de portada (opcional)</label><input type="url" id="upCover" placeholder="https://.../portada.jpg" /></div>
     <button type="button" class="btn-block" id="btnPublishMedia">Publicar</button>
   </div>
@@ -300,8 +302,8 @@
 
 <div class="modal-backdrop" id="shareModal">
   <div class="modal">
-    <div class="modal-head"><h3>Compartir</h3><button type="button" class="icon-btn" data-close="shareModal">✕</button></div>
-    <p class="muted" id="sharePreview" style="margin-bottom:10px;"></p>
+    <div class="modal-head"><h3>Compartir enlace reproducible</h3><button type="button" class="icon-btn" data-close="shareModal">✕</button></div>
+    <p class="muted" id="sharePreview" style="margin-bottom:10px;word-break:break-all;"></p>
     <button type="button" class="btn-block" id="btnShareWA">WhatsApp</button>
     <button type="button" class="btn-sec" id="btnShareCopy">Copiar enlace</button>
     <button type="button" class="btn-sec" id="btnShareNative">Otras apps</button>
@@ -338,11 +340,12 @@
   <p class="muted">Tus datos locales y sincronización permanecen guardados.</p>
   <button type="button" class="ctrl-btn primary" id="btnReenter">Volver a entrar</button>
 </div>
-<canvas id="ambientCanvas" width="10" height="10" class="hidden"></canvas>
 
 <script>
 (() => {
-  const LS_KEY = "star_music_state_v3";
+  const LS_KEY = "star_music_state_v4";
+  const USER_KEY = "star_music_user_v4";
+  const SESSION_KEY = "star_music_session_v4";
   const DEFAULT_FB = "https://star-music-de9f3-default-rtdb.firebaseio.com/";
   const REACTIONS = [
     ["like","Me gusta","👍"],["love","Me encanta","❤️"],["hooked","Me atrapó","🔥"],
@@ -352,46 +355,97 @@
   const REALISTIC_COVER = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450"><defs><radialGradient id="r" cx="50%" cy="45%" r="65%"><stop offset="0%" stop-color="#2b2112"/><stop offset="65%" stop-color="#121318"/><stop offset="100%" stop-color="#090a0d"/></radialGradient></defs><rect width="800" height="450" fill="url(#r)"/><circle cx="400" cy="225" r="110" fill="none" stroke="rgba(245,158,11,0.28)" stroke-width="1.5"/><circle cx="400" cy="225" r="76" fill="none" stroke="rgba(245,158,11,0.55)" stroke-width="1.5"/><path d="M295 225h35l18-32 24 64 26-84 24 52h83" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="400" y="388" text-anchor="middle" fill="rgba(244,244,246,0.72)" font-family="sans-serif" font-size="18" letter-spacing="5">STAR MUSIC</text></svg>'
   );
-  const cloneDefault = () => JSON.parse(JSON.stringify({
-    brandName: "Star Music", adminPass: "admin 2026", firebaseUrl: DEFAULT_FB,
+
+  const cloneDefault = () => ({
+    brandName: "Star Music",
+    adminPass: "admin 2026",
+    firebaseUrl: DEFAULT_FB,
     sections: ["Todo", "Música", "Videos", "Películas"],
     ad: { title: "Publicidad Star Music", text: "Espacio para promoción propia o de terceros.", link: "https://aiondogeapp6.github.io/Star-Music/" },
     items: [
-      { id: "demo-1", title: "Sesión de Estudio (MP3)", type: "audio", section: "Música", creator: "Star Official", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", cover: REALISTIC_COVER, views: 120, reactions: { star: 15, like: 24 }, createdAt: Date.now() },
-      { id: "demo-2", title: "Cámara Lenta (MP4)", type: "video", section: "Videos", creator: "Star Studio", url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", cover: REALISTIC_COVER, views: 84, reactions: { star: 10, wow: 8 }, createdAt: Date.now() }
+      { id: "demo-1", ownerId: "system", title: "Sesión de Estudio (MP3)", type: "audio", section: "Música", creator: "Star Official", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", cover: REALISTIC_COVER, views: 120, reactions: { star: 15, like: 24 }, createdAt: Date.now() },
+      { id: "demo-2", ownerId: "system", title: "Cámara Lenta (MP4)", type: "video", section: "Videos", creator: "Star Studio", url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", cover: REALISTIC_COVER, views: 84, reactions: { star: 10, wow: 8 }, createdAt: Date.now() }
     ],
+    deletedIds: [],
     tickets: []
-  }));
+  });
 
-let state = loadState();
-  let user = JSON.parse(localStorage.getItem("star_music_user") || '{"name":"Invitado","email":""}');
+  function loadUser() {
+    try {
+      const u = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+      if (u && u.ownerId) return u;
+    } catch {}
+    const fresh = { ownerId: "u-" + Math.random().toString(36).slice(2, 10), name: "Invitado", email: "" };
+    localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  let user = loadUser();
+  let isAdminUnlocked = sessionStorage.getItem(SESSION_KEY) === "1";
+  let state = loadState();
   let activeSection = "Todo", currentId = null, queue = [], isShuffle = false, repeatMode = 0, searchQuery = "";
   let sharePayload = { title: "Star Music", text: "", url: location.href.split("#")[0] };
-  let db = null;
+  let db = null, isSaving = false;
   const localBlobUrls = new Map();
-  const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("star_music_sync") : null;
+  const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("star_music_sync_v4") : null;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   const fmtTime = (s) => Number.isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}` : "0:00";
 
-  function loadState() {
-    try { const raw = localStorage.getItem(LS_KEY); return raw ? { ...cloneDefault(), ...JSON.parse(raw) } : cloneDefault(); }
-    catch { return cloneDefault(); }
+function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return cloneDefault();
+      const parsed = JSON.parse(raw);
+      return { ...cloneDefault(), ...parsed, items: Array.isArray(parsed.items) ? parsed.items : cloneDefault().items, deletedIds: Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [] };
+    } catch { return cloneDefault(); }
   }
-  function saveState(sync = true) {
+
+  function mergeStates(localSt, remoteSt) {
+    if (!remoteSt || !Array.isArray(remoteSt.items)) return localSt;
+    const deleted = new Set([...(localSt.deletedIds || []), ...(remoteSt.deletedIds || [])]);
+    const map = new Map();
+    for (const it of remoteSt.items) {
+      if (it && it.id && !deleted.has(it.id)) map.set(it.id, it);
+    }
+    for (const it of localSt.items) {
+      if (!it || !it.id || deleted.has(it.id)) continue;
+      const prev = map.get(it.id);
+      if (!prev || (it.updatedAt || 0) >= (prev.updatedAt || 0)) {
+        map.set(it.id, { ...prev, ...it, views: Math.max(prev?.views || 0, it.views || 0) });
+      }
+    }
+    const items = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const ticketsMap = new Map();
+    for (const t of (remoteSt.tickets || [])) if (t?.code) ticketsMap.set(t.code, t);
+    for (const t of (localSt.tickets || [])) if (t?.code) ticketsMap.set(t.code, { ...ticketsMap.get(t.code), ...t, redeemed: Boolean(ticketsMap.get(t.code)?.redeemed || t.redeemed) });
+    return {
+      ...cloneDefault(),
+      ...remoteSt,
+      brandName: localSt.brandName || remoteSt.brandName,
+      firebaseUrl: localSt.firebaseUrl || remoteSt.firebaseUrl || DEFAULT_FB,
+      sections: Array.from(new Set([...(remoteSt.sections || []), ...(localSt.sections || [])])),
+      items,
+      deletedIds: Array.from(deleted).slice(-300),
+      tickets: Array.from(ticketsMap.values())
+    };
+  }
+
+  function persistLocalAndSync(patchNode = null) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
     if (channel) channel.postMessage({ type: "SYNC" });
-    if (sync) pushFirebase();
+    syncFirebase(patchNode);
   }
+
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.classList.add("show");
-    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 2200);
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 2400);
   }
 
   function openIDB() {
     return new Promise((res) => {
       if (!("indexedDB" in window)) return res(null);
-      const r = indexedDB.open("StarMusicMediaDB", 1);
+      const r = indexedDB.open("StarMusicMediaDB_v4", 1);
       r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("files")) r.result.createObjectStore("files"); };
       r.onsuccess = () => res(r.result); r.onerror = () => res(null);
     });
@@ -401,9 +455,15 @@ let state = loadState();
     if (!db) db = await openIDB(); if (!db) return null;
     return new Promise((res) => { const tx = db.transaction("files","readonly"); const r = tx.objectStore("files").get(id); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
   }
+  async function deleteFileIDB(id) {
+    if (!db) db = await openIDB(); if (!db) return;
+    const tx = db.transaction("files","readwrite"); tx.objectStore("files").delete(id);
+    const u = localBlobUrls.get(id); if (u) { URL.revokeObjectURL(u); localBlobUrls.delete(id); }
+  }
   async function clearFiles() {
     if (!db) db = await openIDB(); if (!db) return;
-    const tx = db.transaction("files","readwrite"); tx.objectStore("files").clear(); localBlobUrls.clear(); updateStorage();
+    const tx = db.transaction("files","readwrite"); tx.objectStore("files").clear();
+    localBlobUrls.forEach((u) => URL.revokeObjectURL(u)); localBlobUrls.clear(); updateStorage();
   }
   async function updateStorage() {
     if (navigator.storage?.estimate) {
@@ -412,23 +472,71 @@ let state = loadState();
     }
   }
 
-  function fbUrl() { const b = (state.firebaseUrl || DEFAULT_FB).trim().replace(/\/+$/,""); return b ? `${b}/star_music_v3.json` : null; }
+  function fbRootUrl() {
+    const b = (state.firebaseUrl || DEFAULT_FB).trim().replace(/\/+$/, "");
+    return b ? `${b}/star_music_v3.json` : null;
+  }
+
   async function pullFirebase() {
-    const u = fbUrl(); if (!u) return;
+    const u = fbRootUrl(); if (!u || isSaving) return;
     try {
       const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw 0;
       const d = await r.json();
-      if (d && Array.isArray(d.items)) { state = { ...cloneDefault(), ...d, firebaseUrl: state.firebaseUrl }; localStorage.setItem(LS_KEY, JSON.stringify(state)); renderAll(); }
-      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "#10b981";
-    } catch { $("firebaseBadge").textContent = "Local"; $("firebaseBadge").style.color = "#f59e0b"; }
+      if (d && Array.isArray(d.items)) {
+        state = mergeStates(state, d);
+        localStorage.setItem(LS_KEY, JSON.stringify(state));
+        renderAll();
+      }
+      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "var(--ok)";
+    } catch {
+      $("firebaseBadge").textContent = "Local"; $("firebaseBadge").style.color = "var(--accent)";
+    }
   }
-  async function pushFirebase() {
-    const u = fbUrl(); if (!u) return;
+
+  async function syncFirebase(patchNode = null) {
+    const u = fbRootUrl(); if (!u) return;
+    isSaving = true;
     try {
-      const r = await fetch(u, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
+      const body = patchNode ? JSON.stringify(patchNode) : JSON.stringify(state);
+      const method = patchNode ? "PATCH" : "PUT";
+      const r = await fetch(u, { method, headers: { "Content-Type": "application/json" }, body });
       if (!r.ok) throw 0;
-      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "#10b981";
-    } catch { $("firebaseBadge").textContent = "Local"; $("firebaseBadge").style.color = "#f59e0b"; }
+      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "var(--ok)";
+    } catch {
+      $("firebaseBadge").textContent = "Local"; $("firebaseBadge").style.color = "var(--accent)";
+    } finally {
+      isSaving = false;
+    }
+  }
+
+  function canDeleteItem(it) {
+    if (!it) return false;
+    return isAdminUnlocked || (it.ownerId && it.ownerId === user.ownerId);
+  }
+
+  async function deleteItem(id) {
+    const it = state.items.find((x) => x.id === id);
+    if (!it) return;
+    if (!canDeleteItem(it)) return toast("Solo el creador que lo subió o el admin puede borrarlo.");
+    if (!confirm(`¿Borrar "${it.title}" de Star Music?`)) return;
+
+    state.items = state.items.filter((x) => x.id !== id);
+    state.deletedIds = Array.from(new Set([...(state.deletedIds || []), id])).slice(-300);
+    queue = queue.filter((qid) => qid !== id);
+    await deleteFileIDB(id);
+
+    if (currentId === id) {
+      $("watchAudio").pause(); $("watchVideo").pause();
+      currentId = null; $("watchCard").classList.remove("active"); $("miniPlayer").classList.remove("active");
+    }
+    persistLocalAndSync({ items: state.items, deletedIds: state.deletedIds });
+    renderAll();
+    toast("Contenido eliminado");
+  }
+
+  function buildShareUrl(id) {
+    const base = `${location.origin}${location.pathname}`;
+    return id ? `${base}#watch=${encodeURIComponent(id)}` : base;
   }
 
   function renderAll() {
@@ -452,7 +560,12 @@ let state = loadState();
         <div class="card-info">
           <div class="card-title" data-play="${it.id}">${esc(it.title)}</div>
           <div class="card-meta"><span>${esc(it.creator||"Anónimo")}</span><span>${it.views||0} vistas</span></div>
-          <div class="card-actions"><button type="button" data-queue="${it.id}">+ Cola</button><button type="button" data-dl="${it.id}">⬇</button><button type="button" data-share="${it.id}">↗</button></div>
+          <div class="card-actions">
+            <button type="button" data-queue="${it.id}">+ Cola</button>
+            <button type="button" data-dl="${it.id}">⬇</button>
+            <button type="button" data-share="${it.id}">↗</button>
+            ${canDeleteItem(it) ? `<button type="button" class="btn-del" data-del="${it.id}">🗑</button>` : ""}
+          </div>
         </div>
       </article>`).join("") : `<div class="panel-box muted" style="grid-column:1/-1;text-align:center;">Sin resultados. Pulsa + para subir.</div>`;
 
@@ -460,9 +573,14 @@ let state = loadState();
     $("mediaGrid").querySelectorAll("[data-queue]").forEach((el) => el.onclick = () => { if (!queue.includes(el.dataset.queue)) queue.push(el.dataset.queue); renderExplore(); toast("Añadido a la cola"); });
     $("mediaGrid").querySelectorAll("[data-dl]").forEach((el) => el.onclick = () => downloadItem(el.dataset.dl));
     $("mediaGrid").querySelectorAll("[data-share]").forEach((el) => el.onclick = () => openShare(el.dataset.share));
+    $("mediaGrid").querySelectorAll("[data-del]").forEach((el) => el.onclick = () => deleteItem(el.dataset.del));
+
+    const curItem = state.items.find((x) => x.id === currentId);
+    $("btnDeleteCurrent").classList.toggle("hidden", !canDeleteItem(curItem));
 
     renderExplore(); renderTickets(); renderReactions();
-    $("profileNameInput").value = user.name || ""; $("profileEmailInput").value = user.email || ""; $("ticketHolderInput").value = user.name || "";
+    $("profileNameInput").value = user.name || ""; $("profileEmailInput").value = user.email || "";
+    $("ownerIdLabel").textContent = user.ownerId; $("ticketHolderInput").value = user.name || "";
   }
 
   function renderExplore() {
@@ -481,17 +599,21 @@ let state = loadState();
         <div style="display:flex;gap:6px;"><button type="button" class="ctrl-btn" data-tdl="${t.code}">⬇ .txt</button><button type="button" class="ctrl-btn" data-twa="${t.code}">WhatsApp</button></div>
       </div>`).join("") : `<div class="panel-box muted">Sin boletos aún.</div>`;
     $("ticketsList").querySelectorAll("[data-tdl]").forEach((b)=>b.onclick=()=>{ const t=state.tickets.find(x=>x.code===b.dataset.tdl); if(!t)return; const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([`BOLETO STAR MUSIC\nEvento: ${t.event}\nTitular: ${t.holder}\nCódigo: ${t.code}\nEstado: ${t.redeemed?"CANJEADO":"ACTIVO"}\n`],{type:"text/plain"})); a.download=`${t.code}.txt`; a.click(); });
-    $("ticketsList").querySelectorAll("[data-twa]").forEach((b)=>b.onclick=()=>{ const t=state.tickets.find(x=>x.code===b.dataset.twa); if(!t)return; window.open(`https://wa.me/?text=${encodeURIComponent(`Boleto Star Music: ${t.event} | ${t.holder} | ${t.code}`)}`,"_blank"); });
+    $("ticketsList").querySelectorAll("[data-twa]").forEach((b)=>b.onclick=()=>{ const t=state.tickets.find(x=>x.code===b.dataset.tdl); if(!t)return; window.open(`https://wa.me/?text=${encodeURIComponent(`Boleto Star Music: ${t.event} | ${t.holder} | ${t.code}`)}`,"_blank"); });
   }
 
   function renderReactions() {
     const it = state.items.find((x)=>x.id===currentId); if (!it) { $("watchReactions").innerHTML = ""; return; }
     it.reactions = it.reactions || {};
     $("watchReactions").innerHTML = REACTIONS.map(([k,lbl,emo])=>`<button type="button" class="react-btn ${k==="star"?"star-btn":""}" data-r="${k}">${emo} ${lbl} <b>${it.reactions[k]||0}</b></button>`).join("");
-    $("watchReactions").querySelectorAll("[data-r]").forEach((b)=>b.onclick=()=>{ const k=b.dataset.r; it.reactions[k]=(it.reactions[k]||0)+1; saveState(); renderReactions(); toast("Reacción guardada"); });
+    $("watchReactions").querySelectorAll("[data-r]").forEach((b)=>b.onclick=()=>{
+      const k=b.dataset.r; it.reactions[k]=(it.reactions[k]||0)+1; it.updatedAt = Date.now();
+      persistLocalAndSync({ items: state.items }); renderReactions(); toast("Reacción guardada");
+    });
   }
 
   const activeMedia = () => (state.items.find((x)=>x.id===currentId)?.type === "video") ? $("watchVideo") : $("watchAudio");
+
   async function resolveSrc(it) {
     if (it.url && !it.url.startsWith("idb://")) return it.url;
     if (localBlobUrls.has(it.id)) return localBlobUrls.get(it.id);
@@ -499,10 +621,21 @@ let state = loadState();
     const u = URL.createObjectURL(blob); localBlobUrls.set(it.id, u); return u;
   }
 
-  async function playItem(id) {
-    const it = state.items.find((x)=>x.id===id); if (!it) return;
-    currentId = id; it.views = (it.views||0)+1; saveState();
-    const src = await resolveSrc(it); if (!src) return toast("Archivo local no disponible.");
+  async function playItem(id, opts = {}) {
+    const it = state.items.find((x)=>x.id===id); if (!it) return false;
+    currentId = id;
+    if (!opts.silentView) {
+      it.views = (it.views||0) + 1;
+      it.updatedAt = Date.now();
+      persistLocalAndSync({ items: state.items });
+    }
+    try { history.replaceState(null, "", `#watch=${encodeURIComponent(id)}`); } catch {}
+
+    const src = await resolveSrc(it);
+    if (!src) {
+      toast("Archivo local no disponible en este dispositivo.");
+      return false;
+    }
     $("watchVideo").pause(); $("watchAudio").pause();
     $("watchCard").classList.add("active"); $("miniPlayer").classList.add("active");
     $("watchTitle").textContent = it.title; $("miniTitle").textContent = it.title;
@@ -510,8 +643,15 @@ let state = loadState();
     $("watchSection").textContent = `Sección: ${it.section||"General"}`;
     $("watchViews").textContent = `${it.views} reproducciones`;
     $("miniThumb").src = it.cover || REALISTIC_COVER; $("watchCover").src = it.cover || REALISTIC_COVER;
-    if (it.type === "video") { $("watchCover").classList.add("hidden"); $("watchVideo").classList.remove("hidden"); $("watchVideo").src = src; $("watchVideo").play().catch(()=>{}); }
-    else { $("watchVideo").classList.add("hidden"); $("watchCover").classList.remove("hidden"); $("watchAudio").src = src; $("watchAudio").play().catch(()=>{}); }
+    $("btnDeleteCurrent").classList.toggle("hidden", !canDeleteItem(it));
+
+if (it.type === "video") {
+      $("watchCover").classList.add("hidden"); $("watchVideo").classList.remove("hidden");
+      $("watchVideo").src = src; $("watchVideo").play().catch(()=>{});
+    } else {
+      $("watchVideo").classList.add("hidden"); $("watchCover").classList.remove("hidden");
+      $("watchAudio").src = src; $("watchAudio").play().catch(()=>{});
+    }
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: it.creator || "Star Music" });
       navigator.mediaSession.setActionHandler("previoustrack", playPrev);
@@ -519,28 +659,63 @@ let state = loadState();
       navigator.mediaSession.setActionHandler("play", togglePlay);
       navigator.mediaSession.setActionHandler("pause", togglePlay);
     }
-    renderAll(); window.scrollTo({ top: 0, behavior: "smooth" });
+    renderAll();
+    if (!opts.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    return true;
   }
 
   function togglePlay() { if (!currentId && state.items.length) return playItem(state.items[0].id); const m = activeMedia(); m.paused ? m.play().catch(()=>{}) : m.pause(); }
   function playNext() { if (queue.length) return playItem(queue.shift()); if (!state.items.length) return; if (isShuffle) return playItem(state.items[Math.floor(Math.random()*state.items.length)].id); const i = state.items.findIndex(x=>x.id===currentId); if (i+1>=state.items.length && repeatMode===0) return; playItem(state.items[(i+1)%state.items.length].id); }
   function playPrev() { if (!state.items.length) return; const i = state.items.findIndex(x=>x.id===currentId); playItem(state.items[(i-1+state.items.length)%state.items.length].id); }
-  async function downloadItem(id) { const it = state.items.find(x=>x.id===id); const src = it && await resolveSrc(it); if (!src) return toast("Sin archivo."); const a = document.createElement("a"); a.href = src; a.download = `${it.title}.${it.type==="video"?"mp4":"mp3"}`; a.click(); }
-  function openShare(id) { const it = state.items.find(x=>x.id===id) || state.items.find(x=>x.id===currentId); sharePayload = { title: state.brandName, text: it ? `${it.title} — ${state.brandName}` : state.brandName, url: location.href.split("#")[0] }; $("sharePreview").textContent = `${sharePayload.text} ${sharePayload.url}`; $("shareModal").classList.add("open"); }
+  async function downloadItem(id) { const it = state.items.find(x=>x.id===id); const src = it && await resolveSrc(it); if (!src) return toast("Sin archivo disponible."); const a = document.createElement("a"); a.href = src; a.download = `${it.title}.${it.type==="video"?"mp4":"mp3"}`; a.click(); }
+
+  function openShare(id) {
+    const it = state.items.find(x=>x.id===id) || state.items.find(x=>x.id===currentId);
+    const url = buildShareUrl(it?.id || "");
+    const hasRemote = Boolean(it?.url && !it.url.startsWith("idb://"));
+    sharePayload = {
+      title: state.brandName,
+      text: it ? `${it.title} — ${state.brandName}` : state.brandName,
+      url
+    };
+    $("sharePreview").textContent = `${sharePayload.text}\n${url}${!hasRemote && it ? "\n(Nota: este archivo fue subido en local; para que otros lo oigan en otro equipo usa enlace MP3/MP4)" : ""}`;
+    $("shareModal").classList.add("open");
+  }
+
+  function readHashWatchId() {
+    const h = location.hash || "";
+    const m = h.match(/watch=([^&]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
 
   document.addEventListener("DOMContentLoaded", async () => {
-    db = await openIDB(); renderAll(); pullFirebase();
+    db = await openIDB();
+    renderAll();
+    await pullFirebase();
 
-    // 12 toques en el logo
+    const hashId = readHashWatchId();
+    if (hashId && state.items.some((x) => x.id === hashId)) {
+      playItem(hashId, { silentView: true, noScroll: true });
+    }
+    window.addEventListener("hashchange", () => {
+      const id = readHashWatchId();
+      if (id && id !== currentId) playItem(id, { silentView: true });
+    });
+
     let taps = 0, tm = null;
     $("starLogoTrigger").addEventListener("click", (e) => {
       e.preventDefault(); taps++; clearTimeout(tm); tm = setTimeout(()=>{ taps=0; }, 2800);
-      if (taps >= 12) { taps = 0; clearTimeout(tm); $("adminLoginView").classList.remove("hidden"); $("adminPanelView").classList.add("hidden"); $("adminPassInput").value = ""; $("adminModal").classList.add("open"); }
+      if (taps >= 12) {
+        taps = 0; clearTimeout(tm);
+        $("adminLoginView").classList.toggle("hidden", isAdminUnlocked);
+        $("adminPanelView").classList.toggle("hidden", !isAdminUnlocked);
+        $("adminPassInput").value = "";
+        if (isAdminUnlocked) fillAdminForm();
+        $("adminModal").classList.add("open");
+      }
     });
 
-// Botón +
     $("btnAddContent").addEventListener("click", (e) => { e.preventDefault(); $("uploadModal").classList.add("open"); });
-
     document.querySelectorAll("[data-close]").forEach((b)=>b.onclick=()=>$(b.dataset.close).classList.remove("open"));
     document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach((b)=>b.onclick=()=>{
       const t = b.dataset.tab;
@@ -550,7 +725,12 @@ let state = loadState();
     });
 
     $("searchInput").oninput = (e) => { searchQuery = e.target.value; renderAll(); };
-    ["watchAudio","watchVideo"].forEach((id)=>{ const m=$(id); m.ontimeupdate=()=>{ if(m!==activeMedia())return; $("timeCur").textContent=fmtTime(m.currentTime); $("timeDur").textContent=fmtTime(m.duration); if(m.duration)$("seekBar").value=(m.currentTime/m.duration)*100; }; m.onended=()=>{ if(repeatMode===2){m.currentTime=0;m.play().catch(()=>{});}else playNext(); }; m.onplay=m.onpause=()=>{ const p=!activeMedia().paused; $("btnPlayPause").textContent=$("miniPlay").textContent=p?"⏸":"▶"; }; });
+    ["watchAudio","watchVideo"].forEach((id)=>{
+      const m=$(id);
+      m.ontimeupdate=()=>{ if(m!==activeMedia())return; $("timeCur").textContent=fmtTime(m.currentTime); $("timeDur").textContent=fmtTime(m.duration); if(m.duration)$("seekBar").value=(m.currentTime/m.duration)*100; };
+      m.onended=()=>{ if(repeatMode===2){m.currentTime=0;m.play().catch(()=>{});}else playNext(); };
+      m.onplay=m.onpause=()=>{ const p=!activeMedia().paused; $("btnPlayPause").textContent=$("miniPlay").textContent=p?"⏸":"▶"; };
+    });
     $("btnPlayPause").onclick=$("miniPlay").onclick=togglePlay;
     $("btnPrev").onclick=$("miniPrev").onclick=playPrev;
     $("btnNext").onclick=$("miniNext").onclick=playNext;
@@ -561,8 +741,9 @@ let state = loadState();
     $("volBar").oninput=(e)=>{ const v=Number(e.target.value); $("watchAudio").volume=$("watchVideo").volume=v; };
     $("btnFullscreen").onclick=async()=>{ try{ if(!document.fullscreenElement && $("watchStage").requestFullscreen) return await $("watchStage").requestFullscreen(); if(document.fullscreenElement && document.exitFullscreen) return await document.exitFullscreen(); }catch{} $("watchCard").classList.toggle("theater"); };
     $("btnShareCurrent").onclick=()=>openShare(currentId);
+    $("btnDeleteCurrent").onclick=()=>currentId && deleteItem(currentId);
     $("btnShareWA").onclick=()=>window.open(`https://wa.me/?text=${encodeURIComponent(sharePayload.text+" "+sharePayload.url)}`,"_blank");
-    $("btnShareCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(sharePayload.text+" "+sharePayload.url); toast("Copiado"); }catch{} };
+    $("btnShareCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(sharePayload.text+" "+sharePayload.url); toast("Enlace copiado"); }catch{} };
     $("btnShareNative").onclick=()=>navigator.share?.(sharePayload).catch(()=>{});
 
     let tx=0,ty=0;
@@ -572,36 +753,56 @@ let state = loadState();
     $("btnPublishMedia").onclick=async()=>{
       const title=$("upTitle").value.trim(), type=$("upType").value, section=$("upSection").value||"Música", file=$("upFile").files[0], url=$("upUrl").value.trim(), cover=$("upCover").value.trim()||REALISTIC_COVER;
       if(!title||(!file&&!url)) return toast("Completa título y archivo o enlace.");
-      const id="item-"+Date.now(); let mediaUrl=url; if(file){await putFile(id,file); mediaUrl=url||`idb://${id}`;}
-      state.items.unshift({id,title,type,section,creator:user.name||"Invitado",url:mediaUrl,cover,views:0,reactions:{},createdAt:Date.now()});
-      saveState(); renderAll(); $("uploadModal").classList.remove("open"); $("upTitle").value=$("upUrl").value=$("upCover").value=""; $("upFile").value=""; toast("Publicado");
+      const id="item-"+Date.now(); let mediaUrl=url;
+      if(file){ await putFile(id,file); mediaUrl=url||`idb://${id}`; }
+      const now = Date.now();
+      state.items.unshift({ id, ownerId: user.ownerId, title, type, section, creator: user.name||"Invitado", url: mediaUrl, cover, views: 0, reactions: {}, createdAt: now, updatedAt: now });
+      persistLocalAndSync({ items: state.items }); renderAll();
+      $("uploadModal").classList.remove("open"); $("upTitle").value=$("upUrl").value=$("upCover").value=""; $("upFile").value="";
+      toast("Publicado");
     };
 
     $("btnCreateTicket").onclick=()=>{
       const ev=$("ticketEventInput").value.trim()||"Star Music Live Pass", holder=$("ticketHolderInput").value.trim()||user.name||"Invitado", code="STAR-"+Math.random().toString(36).substring(2,8).toUpperCase();
-      state.tickets.unshift({code,event:ev,holder,redeemed:false,createdAt:Date.now()}); saveState(); renderTickets(); toast(`Boleto ${code}`);
+      state.tickets.unshift({code,event:ev,holder,redeemed:false,createdAt:Date.now()});
+      persistLocalAndSync({ tickets: state.tickets }); renderTickets(); toast(`Boleto ${code}`);
     };
 
-    $("btnSaveProfile").onclick=()=>{ user={name:$("profileNameInput").value.trim()||"Invitado",email:$("profileEmailInput").value.trim()}; localStorage.setItem("star_music_user",JSON.stringify(user)); renderAll(); toast("Perfil guardado"); };
+    $("btnSaveProfile").onclick=()=>{
+      user = { ...user, name: $("profileNameInput").value.trim()||"Invitado", email: $("profileEmailInput").value.trim() };
+      localStorage.setItem(USER_KEY, JSON.stringify(user)); renderAll(); toast("Perfil guardado");
+    };
     $("btnFreeLocal").onclick=async()=>{ await clearFiles(); toast("Copias locales liberadas"); };
 
     const exitFn=()=>{ if(confirm("¿Está seguro que desea salir de Star?")){$("watchAudio").pause();$("watchVideo").pause();$("exitScreen").classList.add("open");} };
     $("btnExitTop").onclick=$("btnExitProfile").onclick=exitFn;
     $("btnReenter").onclick=()=>$("exitScreen").classList.remove("open");
 
+    function fillAdminForm() {
+      $("admBrandName").value=state.brandName; $("admFirebaseUrl").value=state.firebaseUrl||DEFAULT_FB;
+      $("admAdTitle").value=state.ad.title||""; $("admAdText").value=state.ad.text||""; $("admAdLink").value=state.ad.link||"";
+    }
+
     $("btnAdminLogin").onclick=()=>{
       if($("adminPassInput").value===state.adminPass){
+        isAdminUnlocked = true; sessionStorage.setItem(SESSION_KEY, "1");
         $("adminLoginView").classList.add("hidden"); $("adminPanelView").classList.remove("hidden");
-        $("admBrandName").value=state.brandName; $("admFirebaseUrl").value=state.firebaseUrl||DEFAULT_FB;
-        $("admAdTitle").value=state.ad.title||""; $("admAdText").value=state.ad.text||""; $("admAdLink").value=state.ad.link||"";
+        fillAdminForm(); renderAll();
       } else toast("Contraseña incorrecta");
     };
     $("btnAdminRecover").onclick=()=>toast("Recuperación enviada al correo administrativo protegido.");
-    $("btnAddSection").onclick=()=>{ const s=$("admNewSection").value.trim(); if(s&&!state.sections.includes(s)){state.sections.push(s);$("admNewSection").value="";saveState();renderAll();toast("Sección agregada");} };
-    $("btnRedeemTicket").onclick=()=>{ const c=$("admTicketCode").value.trim().toUpperCase(); const t=state.tickets.find(x=>x.code===c); if(!t)return toast("No existe"); if(t.redeemed)return toast("Ya canjeado"); t.redeemed=true; saveState(); renderTickets(); toast("Canjeado"); };
-    $("btnAdminSave").onclick=()=>{ state.brandName=$("admBrandName").value.trim()||"Star Music"; const np=$("admNewPass").value.trim(); if(np)state.adminPass=np; state.firebaseUrl=$("admFirebaseUrl").value.trim()||DEFAULT_FB; state.ad={title:$("admAdTitle").value.trim()||"Publicidad Star Music",text:$("admAdText").value.trim(),link:$("admAdLink").value.trim()}; saveState(true); renderAll(); toast("Guardado y sincronizado"); };
+    $("btnAddSection").onclick=()=>{ const s=$("admNewSection").value.trim(); if(s&&!state.sections.includes(s)){state.sections.push(s);$("admNewSection").value="";persistLocalAndSync({sections:state.sections});renderAll();toast("Sección agregada");} };
+    $("btnRedeemTicket").onclick=()=>{ const c=$("admTicketCode").value.trim().toUpperCase(); const t=state.tickets.find(x=>x.code===c); if(!t)return toast("No existe"); if(t.redeemed)return toast("Ya canjeado"); t.redeemed=true; persistLocalAndSync({tickets:state.tickets}); renderTickets(); toast("Canjeado"); };
+    $("btnAdminSave").onclick=()=>{
+      state.brandName=$("admBrandName").value.trim()||"Star Music";
+      const np=$("admNewPass").value.trim(); if(np)state.adminPass=np;
+      state.firebaseUrl=$("admFirebaseUrl").value.trim()||DEFAULT_FB;
+      state.ad={title:$("admAdTitle").value.trim()||"Publicidad Star Music",text:$("admAdText").value.trim(),link:$("admAdLink").value.trim()};
+      persistLocalAndSync({brandName:state.brandName,sections:state.sections,ad:state.ad,items:state.items,deletedIds:state.deletedIds,tickets:state.tickets});
+      renderAll(); toast("Guardado y sincronizado");
+    };
     $("btnExportJson").onclick=()=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"})); a.download="star_music_backup.json"; a.click(); };
-    $("importJsonInput").onchange=(e)=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{state={...cloneDefault(),...JSON.parse(r.result)};saveState(true);renderAll();toast("Importado");}catch{toast("JSON inválido");} }; r.readAsText(f); };
+    $("importJsonInput").onchange=(e)=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{state=mergeStates(cloneDefault(),JSON.parse(r.result));persistLocalAndSync();renderAll();toast("Importado");}catch{toast("JSON inválido");} }; r.readAsText(f); };
 
     if(channel) channel.onmessage=()=>{ state=loadState(); renderAll(); };
   });
