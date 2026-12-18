@@ -468,3 +468,173 @@
             <button type="submit" class="w-full rounded-lg border border-white/[0.1] bg-[#1a1a20] py-2 text-xs font-semibold text-[#f4f4f5] hover:bg-[#24242b]">Actualizar contraseña</button>
           </form>
         </div>
+
+<!-- Validar / Canjear Boletos por código alfanumérico (sin QR) -->
+        <div class="surface-card p-4 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Validar y canjear boletos (Código alfanumérico)</h4>
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <input id="validateTicketInput" type="text" placeholder="Ej: STAR-2026-AB12" class="flex-1 rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm font-mono uppercase text-[#f4f4f5]" />
+            <button id="validateTicketBtn" type="button" class="rounded-lg bg-[#f59e0b] px-5 py-2 text-xs font-semibold text-[#09090b]">Buscar / Canjear</button>
+          </div>
+          <div id="validateTicketResult" class="text-xs text-[#a1a1aa]"></div>
+        </div>
+
+        <!-- Secciones Dinámicas -->
+        <div class="surface-card p-4 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Secciones dinámicas</h4>
+          <form id="adminSectionForm" class="flex flex-col gap-2 sm:flex-row">
+            <input id="newSectionName" type="text" required placeholder="Ej: Documentales, Podcasts, Estrenos..." class="flex-1 rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <button type="submit" class="rounded-lg bg-[#f59e0b] px-5 py-2 text-xs font-semibold text-[#09090b]">Crear sección</button>
+          </form>
+          <div id="adminSectionsList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Publicidad -->
+        <div class="surface-card p-4 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[#f59e0b]">Publicidad (Ingresos exclusivos Star Music)</h4>
+          <form id="adminAdForm" class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input id="adTitle" type="text" required placeholder="Título del anuncio" class="rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <input id="adBtnText" type="text" required placeholder="Texto botón (Ej: Ver oferta)" class="rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5]" />
+            <input id="adDesc" type="text" required placeholder="Descripción" class="rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5] sm:col-span-2" />
+            <input id="adLink" type="url" required placeholder="https://..." class="rounded-lg border border-white/[0.08] bg-[#09090b] px-3 py-2 text-sm text-[#f4f4f5] sm:col-span-2" />
+            <button type="submit" class="rounded-lg bg-[#f59e0b] py-2 text-xs font-semibold text-[#09090b] sm:col-span-2">Publicar anuncio</button>
+          </form>
+          <div id="adminAdsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Destino de recuperación interno protegido (no visible en DOM ni mensajes)
+      const _sec = atob('c3Rhci5haW9uZG9nZUBnbWFpbC5jb20=');
+
+      const STATE_KEY = 'star_music_pro_state_v3';
+      const USER_REACT_KEY = 'star_music_pro_reacts_v3';
+      const FIREBASE_KEY = 'star_music_pro_fb_v3';
+      const ONBOARD_KEY = 'star_music_pro_onboarded_v3';
+      const SYNC_CHANNEL = 'star_music_pro_sync_v3';
+
+      const REACTIONS = [
+        { key: 'like', label: 'Me gusta', icon: '👍' },
+        { key: 'love', label: 'Me encanta', icon: '❤️' },
+        { key: 'hooked', label: 'Me atrapó', icon: '🔥' },
+        { key: 'weird', label: 'Qué raro', icon: '🤔' },
+        { key: 'dislike', label: 'No me gusta', icon: '👎' },
+        { key: 'wow', label: 'Me sorprende', icon: '😮' },
+        { key: 'laugh', label: 'Risa', icon: '😄' },
+        { key: 'rofl', label: 'Carcajadas', icon: '🤣' },
+        { key: 'angry', label: 'Me molesta', icon: '😠' },
+        { key: 'star', label: 'Star', icon: '★' }
+      ];
+
+      function emptyReactions() {
+        return { like: 0, love: 0, hooked: 0, weird: 0, dislike: 0, wow: 0, laugh: 0, rofl: 0, angry: 0, star: 0 };
+      }
+
+// Generador de portadas SVG cinematográficas (sin emojis ni aspecto infantil)
+      function makePosterSvg(title, sub, c1, c2) {
+        const safeT = String(title).replace(/[&<>"]/g, '');
+        const safeS = String(sub).replace(/[&<>"]/g, '');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c1}"/>
+              <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+            <radialGradient id="r" cx="80%" cy="20%" r="60%">
+              <stop offset="0%" stop-color="rgba(245,158,11,0.28)"/>
+              <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="450" fill="url(#g)"/>
+          <rect width="800" height="450" fill="url(#r)"/>
+          <line x1="48" y1="360" x2="752" y2="360" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+          <text x="48" y="330" fill="#f4f4f5" font-family="Inter,system-ui,sans-serif" font-size="38" font-weight="700">${safeT}</text>
+          <text x="48" y="394" fill="#a1a1aa" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="500">${safeS}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const defaultState = {
+        brand: { title: 'Star Music', slogan: 'Streaming editorial, creadores y boletos' },
+        adminPassword: 'admin 2026',
+        user: { name: 'Invitado', email: '' },
+        sections: [
+          { id: 'todo', name: 'Todo', system: true },
+          { id: 'musica', name: 'Música', system: true },
+          { id: 'videos', name: 'Videos', system: true },
+          { id: 'peliculas', name: 'Películas', system: false }
+        ],
+        ads: [
+          {
+            id: 'ad-1',
+            title: 'Publica tu estreno en Star Music',
+            desc: 'Espacio patrocinado para artistas y creadores. Todos los beneficios son exclusivos para Star Music.',
+            link: 'https://example.com',
+            btnText: 'Conocer más'
+          }
+        ],
+        ticketEvents: [
+          { id: 'ev-1', title: 'Sesión Acústica Nocturna', creator: 'DJ Orion', date: '27 Dic 2026 • 8:00 PM', price: 'Gratis (VIP)' },
+          { id: 'ev-2', title: 'Estreno: Horizonte de Plata', creator: 'Star Films', date: '05 Ene 2027 • 7:30 PM', price: '$5 USD' }
+        ],
+        issuedTickets: [],
+        media: [
+          {
+            id: 'm-1',
+            title: 'Luz de Medianoche',
+            author: 'DJ Orion',
+            type: 'audio',
+            sectionId: 'musica',
+            plays: 1420,
+            duration: '3:42',
+            desc: 'Sesión de estudio grabada en directo con sintetizadores analógicos y atmósfera nocturna.',
+            poster: makePosterSvg('Luz de Medianoche', 'DJ ORION • STUDIO SESSION', '#18181b', '#0f172a'),
+            isDemoSynth: true,
+            reactions: { like: 184, love: 92, hooked: 64, weird: 2, dislike: 3, wow: 28, laugh: 4, rofl: 1, angry: 0, star: 215 }
+          },
+          {
+            id: 'm-2',
+            title: 'Noche en Caracas (Live)',
+            author: 'Nova Beat',
+            type: 'video',
+            sectionId: 'videos',
+            plays: 980,
+            duration: '4:18',
+            desc: 'Video oficial de la presentación en vivo con mezcla estéreo remasterizada.',
+            poster: makePosterSvg('Noche en Caracas', 'NOVA BEAT • LIVE PERFORMANCE', '#1f1b24', '#09090b'),
+            isDemoSynth: true,
+            reactions: { like: 120, love: 66, hooked: 51, weird: 1, dislike: 2, wow: 19, laugh: 8, rofl: 3, angry: 0, star: 140 }
+          },
+          {
+            id: 'm-3',
+            title: 'Horizonte de Plata — Tráiler',
+            author: 'Star Films',
+            type: 'video',
+            sectionId: 'peliculas',
+            plays: 2310,
+            duration: '2:15',
+            desc: 'Adelanto cinematográfico oficial de la producción independiente Horizonte de Plata.',
+            poster: makePosterSvg('Horizonte de Plata', 'STAR FILMS • TRÁILER OFICIAL', '#0c1a2e', '#09090b'),
+            isDemoSynth: true,
+            reactions: { like: 312, love: 158, hooked: 120, weird: 4, dislike: 5, wow: 88, laugh: 5, rofl: 2, angry: 1, star: 410 }
+          },
+          {
+            id: 'm-4',
+            title: 'Ecos del Desierto',
+            author: 'Valeria Cruz',
+            type: 'audio',
+            sectionId: 'musica',
+            plays: 745,
+            duration: '3:09',
+            desc: 'Single acústico minimalista con guitarra de doce cuerdas y voz natural.',
+            poster: makePosterSvg('Ecos del Desierto', 'VALERIA CRUZ • ACÚSTICO', '#261a14', '#09090b'),
+            isDemoSynth: true,
+            reactions: { like: 95, love: 74, hooked: 29, weird: 0, dislike: 1, wow: 12, laugh: 1, rofl: 0, angry: 0, star: 112 }
+          }
+        ]
+      };
