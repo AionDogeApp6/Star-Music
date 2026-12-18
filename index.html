@@ -50,6 +50,7 @@
     display: inline-flex; align-items: center; justify-content: center;
     background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
   }
+${canDeleteItem(it) ? `<button type="button" data-repair="${it.id}">🔗 Enlace</button>` : ""}
 
   .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
@@ -403,6 +404,56 @@
     return fresh;
   }
 
+let repairingId = null;
+
+function openRepairModal(id) {
+  const it = state.items.find((x) => x.id === id);
+  if (!it) return;
+  repairingId = id;
+  $("repairItemTitle").textContent = `${it.title} — ${it.creator || "Anónimo"}`;
+  $("repairUrlInput").value = /^https?:\/\//i.test(it.url || "") ? it.url : "";
+  $("repairCoverInput").value = /^https?:\/\//i.test(it.cover || "") ? it.cover : "";
+  $("repairFileInput").value = "";
+  $("repairModal").classList.add("open");
+}
+
+// Delegación en renderAll()
+$("mediaGrid").querySelectorAll("[data-repair]").forEach((el) => {
+  el.onclick = () => openRepairModal(el.dataset.repair);
+});
+
+$("btnSaveRepair").onclick = async () => {
+  const it = state.items.find((x) => x.id === repairingId);
+  if (!it) return;
+
+  const newUrl = $("repairUrlInput").value.trim();
+  const newCover = $("repairCoverInput").value.trim();
+  const file = $("repairFileInput").files[0];
+
+  if (file) {
+    await putFile(it.id, file);
+    if (localBlobUrls.has(it.id)) {
+      URL.revokeObjectURL(localBlobUrls.get(it.id));
+      localBlobUrls.delete(it.id);
+    }
+    if (!newUrl) it.url = `idb://${it.id}`;
+  }
+
+  if (newUrl) {
+    it.url = newUrl;
+  } else if (!file && (!it.url || it.url.startsWith("idb://"))) {
+    return toast("Pega un enlace https:// o selecciona un archivo.");
+  }
+
+  if (newCover) it.cover = newCover;
+  it.updatedAt = Date.now();
+
+  persistLocalAndSync({ items: state.items });
+  renderAll();
+  $("repairModal").classList.remove("open");
+  toast("Enlace actualizado");
+};
+
   let user = loadUser();
   let isAdminUnlocked = sessionStorage.getItem(SESSION_KEY) === "1";
   let state = loadState();
@@ -571,6 +622,8 @@ function loadState() {
     $("sectionChips").innerHTML = state.sections.map((s) => `<button type="button" class="chip ${activeSection===s?"active":""}" data-sec="${esc(s)}">${esc(s)}</button>`).join("");
     $("sectionChips").querySelectorAll("[data-sec]").forEach((b) => b.onclick = () => { activeSection = b.dataset.sec; renderAll(); });
     $("upSection").innerHTML = state.sections.filter((s) => s !== "Todo").map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+
+const isRemote = Boolean(it.url && /^https?:\/\//i.test(it.url.trim()));
 
     const ad = state.ad || cloneDefault().ad;
     $("adBanner").innerHTML = `<div><div class="ad-tag">Anuncio</div><h4>${esc(ad.title)}</h4><p class="muted">${esc(ad.text)}</p></div><a class="ad-cta" href="${esc(ad.link||"#")}" target="_blank" rel="noopener">Ver</a>`;
