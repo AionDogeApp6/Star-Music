@@ -6,137 +6,105 @@
 <title>Star Music</title>
 <style>
   :root {
-    --bg: #09090b;
-    --surface: #121216;
-    --surface-2: #19191f;
-    --border: rgba(255,255,255,0.08);
-    --text: #f4f4f5;
-    --muted: #a1a1aa;
+    --bg: #0b0c10;
+    --surface: rgba(21, 24, 31, 0.92);
+    --surface-2: rgba(31, 35, 45, 0.95);
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f5f5f7;
+    --muted: #a8adb8;
     --accent: #f59e0b;
-    --accent-soft: rgba(245,158,11,0.14);
-    --danger: #ef4444;
     --ok: #10b981;
-    --ambient: rgba(245,158,11,0.10);
+    --danger: #ef4444;
+    --ambient: rgba(245, 158, 11, 0.14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-    background: var(--bg);
+    background:
+      radial-gradient(circle at 15% -5%, rgba(56, 82, 128, 0.22), transparent 45%),
+      radial-gradient(circle at 85% 0%, var(--ambient), transparent 48%),
+      var(--bg);
     color: var(--text);
     min-height: 100vh;
     padding-bottom: 138px;
     overflow-x: hidden;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(circle at 50% 0%, var(--ambient), transparent 55%);
-    pointer-events: none;
-    z-index: 0;
-    transition: background 0.6s ease;
-  }
-  header, main, footer, nav, .modal-backdrop { position: relative; z-index: 1; }
-  button, input, select, textarea {
-    font-family: inherit;
-    color: inherit;
-  }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
   button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
 
-  /* HEADER */
   .topbar {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(9,9,11,0.88);
-    backdrop-filter: blur(14px);
+    background: rgba(11, 12, 16, 0.86);
+    backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     padding: 10px 14px;
     display: flex; align-items: center; gap: 10px;
   }
   .brand {
-    display: flex; align-items: center; gap: 8px;
-    cursor: pointer; user-select: none; touch-action: manipulation;
-    flex-shrink: 0;
+    display: flex; align-items: center; gap: 9px;
+    cursor: pointer; user-select: none; touch-action: manipulation; flex-shrink: 0;
   }
-  .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
-  .brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand svg { width: 30px; height: 30px; flex-shrink: 0; }
+  .brand-name { font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; }
   .brand-name span { color: var(--accent); }
   .search-wrap {
     flex: 1; display: flex; align-items: center;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 6px 12px; gap: 6px;
-    min-width: 0;
+    border-radius: 999px; padding: 6px 12px; gap: 6px; min-width: 0;
   }
   .search-wrap input {
-    width: 100%; background: transparent; border: none; outline: none;
-    font-size: 0.88rem; color: var(--text);
+    width: 100%; background: transparent; border: none; outline: none; font-size: 0.88rem;
   }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 999px;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); flex-shrink: 0;
+    background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
   }
   .icon-btn:hover { background: var(--surface-2); }
-  .sync-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: var(--ok);
-    display: inline-block; margin-left: 2px;
-  }
-  .sync-dot.off { background: var(--muted); }
 
-  /* LAYOUT */
   .container { max-width: 980px; margin: 0 auto; padding: 12px 14px; }
-  .chips {
-    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px;
-    scrollbar-width: none;
-  }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    white-space: nowrap;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
   }
   .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-  /* WATCH PLAYER (MISMA PANTALLA) */
   .watch-card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; overflow: hidden; margin-bottom: 14px;
-    display: none;
+    border-radius: 16px; overflow: hidden; margin-bottom: 14px; display: none;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
   }
   .watch-card.active { display: block; }
   .watch-stage {
-    position: relative; background: #000; width: 100%;
-    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
+    position: relative; background: #050608; width: 100%;
+    aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
-  .watch-stage video, .watch-stage img.cover-stage {
-    width: 100%; height: 100%; object-fit: cover;
-  }
+  .watch-stage video, .watch-stage img.cover-stage { width: 100%; height: 100%; object-fit: cover; }
   .watch-stage audio { display: none; }
   .watch-overlay-title {
     position: absolute; top: 10px; left: 10px; right: 10px;
     display: flex; justify-content: space-between; align-items: center; pointer-events: none;
   }
   .badge-live {
-    background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 999px;
-    font-size: 0.72rem; color: var(--accent); font-weight: 600; border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(11, 12, 16, 0.72); padding: 4px 10px; border-radius: 999px;
+    font-size: 0.72rem; color: var(--accent); font-weight: 600; border: 1px solid var(--border);
   }
-  .watch-body { padding: 12px 14px; }
-  .watch-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+  .watch-body { padding: 13px 15px; }
+  .watch-title { font-size: 1.06rem; font-weight: 700; margin-bottom: 4px; }
   .watch-meta { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
   .progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .progress-row span { font-size: 0.74rem; color: var(--muted); min-width: 34px; text-align: center; }
   .range {
     -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
-    border-radius: 999px; background: rgba(255,255,255,0.16); outline: none; cursor: pointer;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.16); outline: none; cursor: pointer;
   }
   .range::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none; width: 13px; height: 13px;
     border-radius: 50%; background: var(--accent); cursor: pointer;
   }
-  .controls-bar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-  }
+  .controls-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
   .ctrl-group { display: flex; align-items: center; gap: 6px; }
   .ctrl-btn {
     padding: 7px 11px; border-radius: 999px; background: var(--surface-2);
@@ -146,97 +114,57 @@
   .ctrl-btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
   .ctrl-btn.on { border-color: var(--accent); color: var(--accent); }
 
-  /* REACTIONS */
   .reactions-bar {
     display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;
     padding-top: 10px; border-top: 1px solid var(--border);
   }
   .react-btn {
     padding: 5px 10px; border-radius: 999px; background: var(--surface-2);
-    border: 1px solid var(--border); font-size: 0.76rem; color: var(--text);
-    display: inline-flex; align-items: center; gap: 4px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    border: 1px solid var(--border); font-size: 0.76rem;
+    display: inline-flex; align-items: center; gap: 4px; transition: transform 0.15s ease;
   }
-  .react-btn:active { transform: scale(1.14); }
-  .react-btn.star-btn { border-color: rgba(245,158,11,0.5); color: var(--accent); }
+  .react-btn:active { transform: scale(1.12); }
+  .react-btn.star-btn { border-color: rgba(245, 158, 11, 0.55); color: var(--accent); }
 
-  /* AD BANNER */
   .ad-banner {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .ad-tag {
-    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.06em; color: var(--accent); margin-bottom: 2px;
-  }
+  .ad-tag { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 2px; }
   .ad-banner h4 { font-size: 0.92rem; margin-bottom: 2px; }
   .ad-banner p { font-size: 0.78rem; color: var(--muted); }
-  .ad-cta {
-    padding: 8px 12px; border-radius: 999px; background: var(--accent);
-    color: #111; font-size: 0.78rem; font-weight: 700; white-space: nowrap; text-decoration: none;
-  }
+  .ad-cta { padding: 8px 13px; border-radius: 999px; background: var(--accent); color: #111; font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 
-/* GRID FEED */
-  .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 12px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
   .card {
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
-    transition: border-color 0.2s ease;
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .card:hover { border-color: rgba(245,158,11,0.45); }
-  .thumb {
-    position: relative; aspect-ratio: 16 / 9; background: #0e0e12;
-    cursor: pointer; overflow: hidden;
-  }
+  .card:hover { border-color: rgba(245, 158, 11, 0.45); transform: translateY(-1px); }
+  .thumb { position: relative; aspect-ratio: 16 / 9; background: #0e1015; cursor: pointer; overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .thumb-type {
-    position: absolute; bottom: 8px; right: 8px;
-    background: rgba(0,0,0,0.75); color: #fff; font-size: 0.68rem; font-weight: 700;
-    padding: 2px 7px; border-radius: 6px;
-  }
-  .thumb-play {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.18); font-size: 1.8rem; opacity: 0.9;
-  }
+  .thumb-type { position: absolute; bottom: 8px; right: 8px; background: rgba(0, 0, 0, 0.76); font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
+  .thumb-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.18); font-size: 1.7rem; }
   .card-info { padding: 10px 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
   .card-title { font-size: 0.93rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
   .card-meta { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
   .card-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border); }
-  .card-actions button {
-    flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 600;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-  }
+  .card-actions button { flex: 1; padding: 6px 8px; border-radius: 8px; font-size: 0.74rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); }
 
-  /* TICKET / PANEL BOX */
-  .panel-box {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px; margin-bottom: 12px;
-  }
+  .panel-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
   .panel-box h3 { font-size: 1rem; margin-bottom: 8px; }
   .muted { color: var(--muted); font-size: 0.82rem; }
-  .ticket-card {
-    background: linear-gradient(135deg, #16161b, #1d1a14);
-    border: 1px solid rgba(245,158,11,0.35); border-radius: 12px;
-    padding: 12px; margin-top: 10px;
-  }
-  .ticket-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 1rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em;
-    margin: 4px 0;
-  }
+  .ticket-card { background: linear-gradient(145deg, #16181f, #221d14); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .ticket-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; margin: 4px 0; }
 
-  /* MINI PLAYER */
   .mini-player {
     position: fixed; left: 10px; right: 10px; bottom: 66px; z-index: 45;
-    background: rgba(18,18,22,0.96); backdrop-filter: blur(12px);
-    border: 1px solid var(--border); border-radius: 12px;
+    background: rgba(18, 20, 26, 0.96); backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 14px;
     padding: 8px 10px; display: none; align-items: center; gap: 10px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
-    max-width: 960px; margin: 0 auto;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); max-width: 960px; margin: 0 auto;
   }
   .mini-player.active { display: flex; }
   .mini-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
@@ -244,83 +172,38 @@
   .mini-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mini-sub { font-size: 0.72rem; color: var(--muted); }
 
-  /* BOTTOM NAV */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-    background: rgba(9,9,11,0.95); backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    height: 58px;
+    background: rgba(11, 12, 16, 0.95); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); height: 58px;
   }
-  .nav-btn {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 2px; font-size: 0.68rem; color: var(--muted); font-weight: 600;
-  }
+  .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
   .nav-btn.active { color: var(--accent); }
   .nav-btn .ico { font-size: 1.15rem; line-height: 1; }
-  .nav-plus {
-    width: 40px; height: 40px; border-radius: 12px;
-    background: var(--accent); color: #111; font-size: 1.45rem; font-weight: 700;
-    display: inline-flex; align-items: center; justify-content: center;
-  }
+  .nav-plus { width: 40px; height: 40px; border-radius: 12px; background: var(--accent); color: #111; font-size: 1.45rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 
-  /* MODALS */
-  .modal-backdrop {
-    position: fixed; inset: 0; z-index: 90;
-    background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center; padding: 14px;
-  }
+  .modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px; }
   .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; width: 100%; max-width: 500px;
-    max-height: 88vh; overflow-y: auto; padding: 16px;
-  }
-  .modal-head {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
-  }
+  .modal { background: #14161c; border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; padding: 16px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-  .field input, .field select, .field textarea {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 9px; padding: 9px 11px; font-size: 0.88rem; outline: none;
-  }
+  .field input, .field select, .field textarea { width: 100%; background: #0c0d11; border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 0.88rem; outline: none; }
   .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
-  .btn-block {
-    width: 100%; padding: 10px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 700;
-    background: var(--accent); color: #111;
-  }
-  .btn-sec {
-    width: 100%; padding: 9px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 600;
-    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-    margin-top: 6px;
-  }
-  .btn-danger {
-    width: 100%; padding: 9px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 700;
-    background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5;
-    margin-top: 6px;
-  }
+  .btn-block { width: 100%; padding: 10px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 700; background: var(--accent); color: #111; }
+  .btn-sec { width: 100%; padding: 9px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); margin-top: 6px; }
+  .btn-danger { width: 100%; padding: 9px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: 700; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; margin-top: 6px; }
   .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-  /* TOAST */
   .toast {
     position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-20px);
-    background: #1c1c22; border: 1px solid var(--border); color: var(--text);
-    padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
-    z-index: 120; opacity: 0; pointer-events: none; transition: all 0.25s ease;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    background: #1d2028; border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px;
+    font-size: 0.82rem; font-weight: 600; z-index: 120; opacity: 0; pointer-events: none; transition: all 0.25s ease;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* EXIT SCREEN */
-  .exit-screen {
-    position: fixed; inset: 0; z-index: 150; background: var(--bg);
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px; gap: 14px;
-  }
+  .exit-screen { position: fixed; inset: 0; z-index: 150; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 14px; }
   .exit-screen.open { display: flex; }
-
   .hidden { display: none !important; }
 </style>
 </head>
@@ -329,26 +212,22 @@
 <header class="topbar">
   <div class="brand" id="starLogoTrigger" title="Star Music">
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill="#141418" stroke="#f59e0b" stroke-width="2"/>
+      <circle cx="32" cy="32" r="30" fill="#14171f" stroke="#f59e0b" stroke-width="2"/>
       <path d="M36 16c-9 1-16 8.6-16 17.8 0 9.9 8 18 18 18 4.4 0 8.5-1.6 11.6-4.2-2.2.8-4.5 1.2-7 1.2-10 0-18-8-18-18 0-6.2 3.1-11.7 7.9-14.8z" fill="#f59e0b"/>
       <path d="M44 18l1.9 4.5 4.8.4-3.7 3.1 1.1 4.7-4.1-2.5-4.1 2.5 1.1-4.7-3.7-3.1 4.8-.4L44 18z" fill="#fde68a"/>
     </svg>
     <div class="brand-name" id="headerBrandText">Star <span>Music</span></div>
   </div>
-
   <div class="search-wrap">
     <span style="color:var(--muted);font-size:0.85rem;">⌕</span>
     <input type="search" id="searchInput" placeholder="Buscar canciones, videos, creadores..." />
   </div>
-
   <button type="button" class="icon-btn" id="btnExitTop" title="Salir de Star">⏻</button>
 </header>
 
 <main class="container">
-  <!-- SECCIONES / CATEGORÍAS -->
   <div class="chips" id="sectionChips"></div>
 
-  <!-- REPRODUCTOR EN LA MISMA PANTALLA (WATCH) -->
   <section class="watch-card" id="watchCard">
     <div class="watch-stage" id="watchStage">
       <img id="watchCover" class="cover-stage" alt="Portada" />
@@ -366,13 +245,11 @@
         <span id="watchSection">Sección: —</span>
         <span id="watchViews">0 reproducciones (viral)</span>
       </div>
-
       <div class="progress-row">
         <span id="timeCur">0:00</span>
         <input type="range" id="seekBar" class="range" min="0" max="100" value="0" />
         <span id="timeDur">0:00</span>
       </div>
-
       <div class="controls-bar">
         <div class="ctrl-group">
           <button type="button" class="ctrl-btn" id="btnPrev" title="Atrás">⏮</button>
@@ -387,18 +264,13 @@
           <button type="button" class="ctrl-btn" id="btnShareCurrent" title="Compartir">↗</button>
         </div>
       </div>
-
       <div class="reactions-bar" id="watchReactions"></div>
     </div>
   </section>
 
-  <!-- PUBLICIDAD -->
   <section class="ad-banner" id="adBanner"></section>
 
-  <!-- VISTAS -->
-  <section id="viewHome">
-    <div class="grid" id="mediaGrid"></div>
-  </section>
+  <section id="viewHome"><div class="grid" id="mediaGrid"></div></section>
 
   <section id="viewExplore" class="hidden">
     <div class="panel-box">
@@ -415,15 +287,9 @@
   <section id="viewTickets" class="hidden">
     <div class="panel-box">
       <h3>🎟 Boletos Digitales Star</h3>
-      <p class="muted" style="margin-bottom:10px;">Genera tu boleto alfanumérico sin QR, guárdalo en local y compártelo por WhatsApp.</p>
-      <div class="field">
-        <label>Evento / Pase</label>
-        <input type="text" id="ticketEventInput" value="Star Music Live Pass 2026" />
-      </div>
-      <div class="field">
-        <label>Nombre o seudónimo del titular</label>
-        <input type="text" id="ticketHolderInput" placeholder="Tu nombre o seudónimo" />
-      </div>
+      <p class="muted" style="margin-bottom:10px;">Código alfanumérico sin QR, descarga en .txt y envío por WhatsApp.</p>
+      <div class="field"><label>Evento / Pase</label><input type="text" id="ticketEventInput" value="Star Music Live Pass 2026" /></div>
+      <div class="field"><label>Nombre o seudónimo</label><input type="text" id="ticketHolderInput" placeholder="Tu nombre o seudónimo" /></div>
       <button type="button" class="btn-block" id="btnCreateTicket">Generar Boleto</button>
     </div>
     <div id="ticketsList"></div>
@@ -432,18 +298,10 @@
   <section id="viewProfile" class="hidden">
     <div class="panel-box">
       <h3>👤 Perfil de Usuario / Creador</h3>
-      <p class="muted" style="margin-bottom:10px;">Tu seudónimo aparecerá en tus subidas, boletos y ranking de creadores.</p>
-      <div class="field">
-        <label>Nombre o seudónimo</label>
-        <input type="text" id="profileNameInput" placeholder="Ej. StarCreator" />
-      </div>
-      <div class="field">
-        <label>Correo electrónico</label>
-        <input type="email" id="profileEmailInput" placeholder="tu@correo.com" />
-      </div>
+      <div class="field"><label>Nombre o seudónimo</label><input type="text" id="profileNameInput" placeholder="Tu seudónimo" /></div>
+      <div class="field"><label>Correo electrónico</label><input type="email" id="profileEmailInput" placeholder="tu@correo.com" /></div>
       <button type="button" class="btn-block" id="btnSaveProfile">Guardar Perfil</button>
     </div>
-
     <div class="panel-box">
       <h3>💾 Almacenamiento Local (IndexedDB)</h3>
       <p class="muted" id="storageInfoText">Calculando espacio usado...</p>
@@ -453,19 +311,17 @@
   </section>
 </main>
 
-<!-- MINI REPRODUCTOR FLOTANTE -->
 <div class="mini-player" id="miniPlayer">
   <img id="miniThumb" class="mini-thumb" alt="" />
   <div class="mini-text" id="miniOpenWatch">
     <div class="mini-title" id="miniTitle">—</div>
-    <div class="mini-sub" id="miniSub">Toca para ver en pantalla</div>
+    <div class="mini-sub">Toca para ver en pantalla</div>
   </div>
   <button type="button" class="icon-btn" id="miniPrev">⏮</button>
   <button type="button" class="icon-btn" id="miniPlay">▶</button>
   <button type="button" class="icon-btn" id="miniNext">⏭</button>
 </div>
 
-<!-- BARRA INFERIOR MÓVIL -->
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="home"><span class="ico">⌂</span><span>Inicio</span></button>
   <button type="button" class="nav-btn" data-tab="explore"><span class="ico">◎</span><span>Explorar</span></button>
@@ -474,53 +330,24 @@
   <button type="button" class="nav-btn" data-tab="profile"><span class="ico">◉</span><span>Perfil</span></button>
 </nav>
 
-<!-- MODAL SUBIR CONTENIDO -->
 <div class="modal-backdrop" id="uploadModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Subir / Agregar Contenido</h3>
-      <button type="button" class="icon-btn" data-close="uploadModal">✕</button>
-    </div>
-    <div class="field">
-      <label>Título</label>
-      <input type="text" id="upTitle" placeholder="Nombre de la canción, video o película" />
-    </div>
+    <div class="modal-head"><h3>Subir / Agregar Contenido</h3><button type="button" class="icon-btn" data-close="uploadModal">✕</button></div>
+    <div class="field"><label>Título</label><input type="text" id="upTitle" placeholder="Nombre de la canción, video o película" /></div>
     <div class="row-2">
-      <div class="field">
-        <label>Tipo</label>
-        <select id="upType">
-          <option value="audio">Audio (MP3)</option>
-          <option value="video">Video (MP4)</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Sección</label>
-        <select id="upSection"></select>
-      </div>
+      <div class="field"><label>Tipo</label><select id="upType"><option value="audio">Audio (MP3)</option><option value="video">Video (MP4)</option></select></div>
+      <div class="field"><label>Sección</label><select id="upSection"></select></div>
     </div>
-    <div class="field">
-      <label>Archivo local (opcional, se guarda en IndexedDB)</label>
-      <input type="file" id="upFile" accept="audio/*,video/*" />
-    </div>
-    <div class="field">
-      <label>O enlace directo MP3/MP4 (para compartir entre nodos en la nube)</label>
-      <input type="url" id="upUrl" placeholder="https://.../archivo.mp3" />
-    </div>
-    <div class="field">
-      <label>URL de portada (opcional)</label>
-      <input type="url" id="upCover" placeholder="https://.../portada.jpg" />
-    </div>
+    <div class="field"><label>Archivo local (IndexedDB)</label><input type="file" id="upFile" accept="audio/*,video/*" /></div>
+    <div class="field"><label>O enlace directo MP3/MP4</label><input type="url" id="upUrl" placeholder="https://.../archivo.mp3" /></div>
+    <div class="field"><label>URL de portada (opcional)</label><input type="url" id="upCover" placeholder="https://.../portada.jpg" /></div>
     <button type="button" class="btn-block" id="btnPublishMedia">Publicar en Star Music</button>
   </div>
 </div>
 
-<!-- MODAL COMPARTIR -->
 <div class="modal-backdrop" id="shareModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Compartir</h3>
-      <button type="button" class="icon-btn" data-close="shareModal">✕</button>
-    </div>
+    <div class="modal-head"><h3>Compartir</h3><button type="button" class="icon-btn" data-close="shareModal">✕</button></div>
     <p class="muted" id="sharePreview" style="margin-bottom:10px;"></p>
     <button type="button" class="btn-block" id="btnShareWA">Enviar por WhatsApp</button>
     <button type="button" class="btn-sec" id="btnShareCopy">Copiar enlace</button>
@@ -528,86 +355,43 @@
   </div>
 </div>
 
-<!-- MODAL ADMIN OCULTO (12 TOQUES) -->
 <div class="modal-backdrop" id="adminModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Panel de Administración Star</h3>
-      <button type="button" class="icon-btn" data-close="adminModal">✕</button>
-    </div>
-
+    <div class="modal-head"><h3>Panel de Administración Star</h3><button type="button" class="icon-btn" data-close="adminModal">✕</button></div>
     <div id="adminLoginView">
-      <div class="field">
-        <label>Contraseña de administrador</label>
-        <input type="password" id="adminPassInput" placeholder="Ingresa la contraseña" />
-      </div>
+      <div class="field"><label>Contraseña de administrador</label><input type="password" id="adminPassInput" placeholder="Contraseña" /></div>
       <button type="button" class="btn-block" id="btnAdminLogin">Ingresar</button>
       <button type="button" class="btn-sec" id="btnAdminRecover">Recuperar contraseña</button>
     </div>
-
     <div id="adminPanelView" class="hidden">
+      <div class="field"><label>Nombre visible</label><input type="text" id="admBrandName" /></div>
+      <div class="field"><label>Nueva contraseña</label><input type="password" id="admNewPass" placeholder="Vacío para mantener actual" /></div>
+      <div class="field"><label>Firebase Realtime Database URL</label><input type="url" id="admFirebaseUrl" /></div>
       <div class="field">
-        <label>Nombre visible de la plataforma</label>
-        <input type="text" id="admBrandName" />
+        <label>Nueva sección (ej. Películas)</label>
+        <div style="display:flex;gap:6px;"><input type="text" id="admNewSection" placeholder="Nombre de sección" /><button type="button" class="ctrl-btn primary" id="btnAddSection">Añadir</button></div>
       </div>
+      <div class="field"><label>Publicidad (Título)</label><input type="text" id="admAdTitle" /></div>
+      <div class="field"><label>Publicidad (Texto y enlace)</label><input type="text" id="admAdText" style="margin-bottom:6px;" /><input type="url" id="admAdLink" /></div>
       <div class="field">
-        <label>Nueva contraseña de administrador</label>
-        <input type="password" id="admNewPass" placeholder="Dejar vacío para no cambiar" />
-      </div>
-      <div class="field">
-        <label>Firebase Realtime Database URL</label>
-        <input type="url" id="admFirebaseUrl" placeholder="https://tu-proyecto-default-rtdb.firebaseio.com/" />
-      </div>
-      <div class="field">
-        <label>Agregar nueva sección (ej. Películas, Podcast)</label>
-        <div style="display:flex;gap:6px;">
-          <input type="text" id="admNewSection" placeholder="Nombre de la sección" />
-          <button type="button" class="ctrl-btn primary" id="btnAddSection">Añadir</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>Publicidad propia / terceros (Título)</label>
-        <input type="text" id="admAdTitle" />
-      </div>
-      <div class="field">
-        <label>Publicidad (Texto y enlace)</label>
-        <input type="text" id="admAdText" style="margin-bottom:6px;" placeholder="Descripción corta" />
-        <input type="url" id="admAdLink" placeholder="https://..." />
-      </div>
-      <div class="field">
-        <label>Validar / Canjear boleto por código</label>
-        <div style="display:flex;gap:6px;">
-          <input type="text" id="admTicketCode" placeholder="STAR-XXXXXX" />
-          <button type="button" class="ctrl-btn primary" id="btnRedeemTicket">Canjear</button>
-        </div>
+        <label>Canjear boleto por código</label>
+        <div style="display:flex;gap:6px;"><input type="text" id="admTicketCode" placeholder="STAR-XXXXXX" /><button type="button" class="ctrl-btn primary" id="btnRedeemTicket">Canjear</button></div>
       </div>
       <button type="button" class="btn-block" id="btnAdminSave">Guardar y Sincronizar</button>
       <div class="row-2" style="margin-top:8px;">
         <button type="button" class="btn-sec" id="btnExportJson">Exportar .json</button>
-        <label class="btn-sec" style="text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">
-          Importar .json
-          <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-        </label>
+        <label class="btn-sec" style="text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;">Importar .json<input type="file" id="importJsonInput" accept="application/json" class="hidden" /></label>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ONBOARDING RÁPIDO -->
 <div class="modal-backdrop" id="onboardModal">
   <div class="modal">
-    <div class="modal-head">
-      <h3>Bienvenido a Star Music</h3>
-    </div>
+    <div class="modal-head"><h3>Bienvenido a Star Music</h3></div>
     <p class="muted" style="margin-bottom:10px;">Crea tu perfil rápido para subir contenido, reaccionar y generar boletos.</p>
-    <div class="field">
-      <label>Nombre o seudónimo</label>
-      <input type="text" id="obName" placeholder="Tu seudónimo" />
-    </div>
-    <div class="field">
-      <label>Correo electrónico</label>
-      <input type="email" id="obEmail" placeholder="tu@correo.com" />
-    </div>
+    <div class="field"><label>Nombre o seudónimo</label><input type="text" id="obName" placeholder="Tu seudónimo" /></div>
+    <div class="field"><label>Correo electrónico</label><input type="email" id="obEmail" placeholder="tu@correo.com" /></div>
     <button type="button" class="btn-block" id="btnObSave">Entrar</button>
     <button type="button" class="btn-sec" id="btnObGuest">Explorar como invitado</button>
   </div>
@@ -639,12 +423,10 @@
     { key: "angry", label: "Me molesta", emoji: "😡" },
     { key: "star", label: "Star", emoji: "⭐" }
   ];
-
   const DEFAULT_COVER = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18181b"/><stop offset="100%" stop-color="#2a2114"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="320" cy="180" r="64" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="320" y="192" text-anchor="middle" fill="#f59e0b" font-family="sans-serif" font-size="38" font-weight="700">★</text></svg>`
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#14171f"/><stop offset="100%" stop-color="#2b2112"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><circle cx="320" cy="180" r="64" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="320" y="192" text-anchor="middle" fill="#f59e0b" font-family="sans-serif" font-size="38" font-weight="700">★</text></svg>'
   );
-
-const defaultState = {
+  const cloneDefault = () => JSON.parse(JSON.stringify({
     brandName: "Star Music",
     adminPass: "admin 2026",
     firebaseUrl: DEFAULT_FB,
@@ -655,33 +437,11 @@ const defaultState = {
       link: "https://aiondogeapp6.github.io/Star-Music/"
     },
     items: [
-      {
-        id: "demo-1",
-        title: "Noche Estelar (Demo MP3)",
-        type: "audio",
-        section: "Música",
-        creator: "Star Official",
-        url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-        cover: DEFAULT_COVER,
-        views: 128,
-        reactions: { star: 14, like: 22, love: 11 },
-        createdAt: Date.now()
-      },
-      {
-        id: "demo-2",
-        title: "Estudio Nocturno (Demo Video)",
-        type: "video",
-        section: "Videos",
-        creator: "Star Studio",
-        url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-        cover: DEFAULT_COVER,
-        views: 89,
-        reactions: { star: 9, wow: 7, hooked: 12 },
-        createdAt: Date.now()
-      }
+      { id: "demo-1", title: "Noche Estelar (Demo MP3)", type: "audio", section: "Música", creator: "Star Official", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", cover: DEFAULT_COVER, views: 128, reactions: { star: 14, like: 22, love: 11 }, createdAt: Date.now() },
+      { id: "demo-2", title: "Estudio Nocturno (Demo Video)", type: "video", section: "Videos", creator: "Star Studio", url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", cover: DEFAULT_COVER, views: 89, reactions: { star: 9, wow: 7, hooked: 12 }, createdAt: Date.now() }
     ],
     tickets: []
-  };
+  }));
 
   let state = loadState();
   let user = loadUser();
@@ -695,792 +455,284 @@ const defaultState = {
   let db = null;
   const localBlobUrls = new Map();
   const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("star_music_sync") : null;
-
   const $ = (id) => document.getElementById(id);
 
   function loadState() {
     try {
       const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return structuredClone(defaultState);
-      const parsed = JSON.parse(raw);
-      return { ...structuredClone(defaultState), ...parsed };
-    } catch {
-      return structuredClone(defaultState);
-    }
+      if (!raw) return cloneDefault();
+      return { ...cloneDefault(), ...JSON.parse(raw) };
+    } catch { return cloneDefault(); }
   }
   function saveState(sync = true) {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch {}
     if (channel) channel.postMessage({ type: "STATE_UPDATE", ts: Date.now() });
     if (sync) pushFirebase();
   }
-  function loadUser() {
-    try {
-      return JSON.parse(localStorage.getItem("star_music_user") || "null");
-    } catch { return null; }
-  }
-  function saveUser(u) {
-    user = u;
-    try { localStorage.setItem("star_music_user", JSON.stringify(u)); } catch {}
-  }
-
+  function loadUser() { try { return JSON.parse(localStorage.getItem("star_music_user") || "null"); } catch { return null; } }
+  function saveUser(u) { user = u; try { localStorage.setItem("star_music_user", JSON.stringify(u)); } catch {} }
   function toast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(t._tm);
-    t._tm = setTimeout(() => t.classList.remove("show"), 2300);
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.remove("show"), 2300);
   }
 
-  // ===== INDEXEDDB PARA ARCHIVOS LOCALES =====
   function openIDB() {
     return new Promise((resolve) => {
       if (!("indexedDB" in window)) return resolve(null);
       const req = indexedDB.open("StarMusicMediaDB", 1);
-      req.onupgradeneeded = () => {
-        const d = req.result;
-        if (!d.objectStoreNames.contains("files")) d.createObjectStore("files");
-      };
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("files")) req.result.createObjectStore("files"); };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
     });
   }
   async function putLocalFile(id, blob) {
-    if (!db) db = await openIDB();
-    if (!db) return false;
-    return new Promise((resolve) => {
-      const tx = db.transaction("files", "readwrite");
-      tx.objectStore("files").put(blob, id);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
-    });
+    if (!db) db = await openIDB(); if (!db) return false;
+    return new Promise((resolve) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(blob, id); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); });
   }
   async function getLocalFile(id) {
-    if (!db) db = await openIDB();
-    if (!db) return null;
-    return new Promise((resolve) => {
-      const tx = db.transaction("files", "readonly");
-      const req = tx.objectStore("files").get(id);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-    });
+    if (!db) db = await openIDB(); if (!db) return null;
+    return new Promise((resolve) => { const tx = db.transaction("files", "readonly"); const req = tx.objectStore("files").get(id); req.onsuccess = () => resolve(req.result || null); req.onerror = () => resolve(null); });
   }
   async function clearLocalFiles() {
-    if (!db) db = await openIDB();
-    if (!db) return;
-    return new Promise((resolve) => {
-      const tx = db.transaction("files", "readwrite");
-      tx.objectStore("files").clear();
-      tx.oncomplete = () => { localBlobUrls.clear(); updateStorageInfo(); resolve(); };
-      tx.onerror = () => resolve();
-    });
+    if (!db) db = await openIDB(); if (!db) return;
+    return new Promise((resolve) => { const tx = db.transaction("files", "readwrite"); tx.objectStore("files").clear(); tx.oncomplete = () => { localBlobUrls.clear(); updateStorageInfo(); resolve(); }; tx.onerror = () => resolve(); });
   }
   async function updateStorageInfo() {
-    const el = $("storageInfoText");
-    if (!el) return;
+    const el = $("storageInfoText"); if (!el) return;
     if (navigator.storage && navigator.storage.estimate) {
-      try {
-        const est = await navigator.storage.estimate();
-        const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
-        el.textContent = `Espacio aproximado usado: ${usedMB} MB en este dispositivo.`;
-        return;
-      } catch {}
+      try { const est = await navigator.storage.estimate(); el.textContent = `Espacio aproximado usado: ${((est.usage || 0) / (1024 * 1024)).toFixed(2)} MB en este dispositivo.`; return; } catch {}
     }
     el.textContent = "Almacenamiento local listo.";
   }
 
-  // ===== FIREBASE REST SYNC (SIN BLOQUEOS NI SDK EXTERNO) =====
   function getFbEndpoint() {
     const base = (state.firebaseUrl || DEFAULT_FB).trim().replace(/\/+$/, "");
     return base ? `${base}/star_music_v3.json` : null;
   }
   async function pullFirebase() {
-    const url = getFbEndpoint();
-    if (!url) return;
+    const url = getFbEndpoint(); if (!url) return;
     try {
       const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!res.ok) throw new Error();
       const data = await res.json();
-      if (data && typeof data === "object" && Array.isArray(data.items)) {
-        state = { ...structuredClone(defaultState), ...data, firebaseUrl: state.firebaseUrl };
+      if (data && Array.isArray(data.items)) {
+        state = { ...cloneDefault(), ...data, firebaseUrl: state.firebaseUrl };
         localStorage.setItem(LS_KEY, JSON.stringify(state));
         renderAll();
       }
-      $("firebaseBadge").textContent = "Firebase OK";
-      $("firebaseBadge").style.color = "#10b981";
-    } catch {
-      $("firebaseBadge").textContent = "Modo Local";
-      $("firebaseBadge").style.color = "#f59e0b";
-    }
+      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "#10b981";
+    } catch { $("firebaseBadge").textContent = "Modo Local"; $("firebaseBadge").style.color = "#f59e0b"; }
   }
   async function pushFirebase() {
-    const url = getFbEndpoint();
-    if (!url) return;
+    const url = getFbEndpoint(); if (!url) return;
     try {
-      const res = await fetch(url, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(state)
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      $("firebaseBadge").textContent = "Firebase OK";
-      $("firebaseBadge").style.color = "#10b981";
-    } catch {
-      $("firebaseBadge").textContent = "Local (sin nube)";
-      $("firebaseBadge").style.color = "#f59e0b";
-    }
+      const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state) });
+      if (!res.ok) throw new Error();
+      $("firebaseBadge").textContent = "Firebase OK"; $("firebaseBadge").style.color = "#10b981";
+    } catch { $("firebaseBadge").textContent = "Local (sin nube)"; $("firebaseBadge").style.color = "#f59e0b"; }
   }
 
-// ===== AMBIENT COLOR =====
   function updateAmbient(imgEl) {
     try {
-      const c = $("ambientCanvas");
-      const ctx = c.getContext("2d");
+      const ctx = $("ambientCanvas").getContext("2d");
       ctx.drawImage(imgEl, 0, 0, 10, 10);
       const d = ctx.getImageData(5, 5, 1, 1).data;
-      document.documentElement.style.setProperty("--ambient", `rgba(${d[0]}, ${d[1]}, ${d[2]}, 0.22)`);
+      document.documentElement.style.setProperty("--ambient", `rgba(${d[0]}, ${d[1]}, ${d[2]}, 0.24)`);
     } catch {}
   }
 
-  // ===== RENDER =====
-  function fmtTime(sec) {
-    if (!Number.isFinite(sec)) return "0:00";
-    const m = Math.floor(sec / 60);
-    const s = Math.floor(sec % 60);
-    return `${m}:${String(s).padStart(2, "0")}`;
-  }
-  function escapeHtml(str) {
-    return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
-  function sumReactions(item) {
-    const r = item.reactions || {};
-    return Object.values(r).reduce((a, b) => a + (Number(b) || 0), 0);
-  }
+  const fmtTime = (s) => Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00";
+  const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const sumReactions = (it) => Object.values(it.reactions || {}).reduce((a, b) => a + (Number(b) || 0), 0);
 
   function renderHeader() {
     const parts = (state.brandName || "Star Music").split(" ");
     const first = parts.shift() || "Star";
-    const rest = parts.join(" ");
-    $("headerBrandText").innerHTML = `${escapeHtml(first)} <span>${escapeHtml(rest)}</span>`;
+    $("headerBrandText").innerHTML = `${esc(first)} <span>${esc(parts.join(" "))}</span>`;
     document.title = state.brandName || "Star Music";
   }
-
   function renderSections() {
-    const wrap = $("sectionChips");
-    wrap.innerHTML = "";
+    const wrap = $("sectionChips"); wrap.innerHTML = "";
     state.sections.forEach((sec) => {
-      const b = document.createElement("button");
-      b.type = "button";
+      const b = document.createElement("button"); b.type = "button";
       b.className = "chip" + (activeSection === sec ? " active" : "");
-      b.textContent = sec;
-      b.onclick = () => { activeSection = sec; renderSections(); renderFeed(); };
+      b.textContent = sec; b.onclick = () => { activeSection = sec; renderSections(); renderFeed(); };
       wrap.appendChild(b);
     });
-    const upSel = $("upSection");
-    upSel.innerHTML = state.sections.filter((s) => s !== "Todo").map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    $("upSection").innerHTML = state.sections.filter((s) => s !== "Todo").map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   }
-
   function renderAd() {
-    const ad = state.ad || defaultState.ad;
-    $("adBanner").innerHTML = `
-      <div>
-        <div class="ad-tag">Anuncio · Star Music</div>
-        <h4>${escapeHtml(ad.title)}</h4>
-        <p>${escapeHtml(ad.text)}</p>
-      </div>
-      <a class="ad-cta" href="${escapeHtml(ad.link || "#")}" target="_blank" rel="noopener">Ver</a>
-    `;
+    const ad = state.ad || cloneDefault().ad;
+    $("adBanner").innerHTML = `<div><div class="ad-tag">Anuncio · Star Music</div><h4>${esc(ad.title)}</h4><p>${esc(ad.text)}</p></div><a class="ad-cta" href="${esc(ad.link || "#")}" target="_blank" rel="noopener">Ver</a>`;
   }
-
-  function getFilteredItems() {
-    const q = searchQuery.trim().toLowerCase();
-    return state.items.filter((it) => {
-      const okSec = activeSection === "Todo" || it.section === activeSection;
-      const okQ = !q || it.title.toLowerCase().includes(q) || (it.creator || "").toLowerCase().includes(q) || (it.section || "").toLowerCase().includes(q);
-      return okSec && okQ;
-    });
-  }
-
   function renderFeed() {
+    const q = searchQuery.trim().toLowerCase();
+    const items = state.items.filter((it) => (activeSection === "Todo" || it.section === activeSection) && (!q || it.title.toLowerCase().includes(q) || (it.creator || "").toLowerCase().includes(q)));
     const grid = $("mediaGrid");
-    const items = getFilteredItems();
-    if (!items.length) {
-      grid.innerHTML = `<div class="panel-box muted" style="grid-column:1/-1;text-align:center;">No hay contenido en esta sección. Pulsa <b>+</b> para subir.</div>`;
-      return;
-    }
+    if (!items.length) { grid.innerHTML = `<div class="panel-box muted" style="grid-column:1/-1;text-align:center;">No hay contenido aquí. Pulsa <b>+</b> para subir.</div>`; return; }
     grid.innerHTML = items.map((it) => `
       <article class="card">
-        <div class="thumb" data-play="${it.id}">
-          <img src="${escapeHtml(it.cover || DEFAULT_COVER)}" alt="${escapeHtml(it.title)}" loading="lazy" />
-          <div class="thumb-play">▶</div>
-          <span class="thumb-type">${it.type === "video" ? "MP4" : "MP3"}</span>
-        </div>
+        <div class="thumb" data-play="${it.id}"><img src="${esc(it.cover || DEFAULT_COVER)}" alt="${esc(it.title)}" loading="lazy" /><div class="thumb-play">▶</div><span class="thumb-type">${it.type === "video" ? "MP4" : "MP3"}</span></div>
         <div class="card-info">
-          <div class="card-title" data-play="${it.id}">${escapeHtml(it.title)}</div>
-          <div class="card-meta">
-            <span>${escapeHtml(it.creator || "Anónimo")}</span>
-            <span>${it.views || 0} vistas · ${sumReactions(it)} ★</span>
-          </div>
-          <div class="card-actions">
-            <button type="button" data-queue="${it.id}">+ Cola</button>
-            <button type="button" data-dl="${it.id}">⬇</button>
-            <button type="button" data-share="${it.id}">↗</button>
-          </div>
+          <div class="card-title" data-play="${it.id}">${esc(it.title)}</div>
+          <div class="card-meta"><span>${esc(it.creator || "Anónimo")}</span><span>${it.views || 0} vistas · ${sumReactions(it)} ★</span></div>
+          <div class="card-actions"><button type="button" data-queue="${it.id}">+ Cola</button><button type="button" data-dl="${it.id}">⬇</button><button type="button" data-share="${it.id}">↗</button></div>
         </div>
-      </article>
-    `).join("");
-
+      </article>`).join("");
     grid.querySelectorAll("[data-play]").forEach((el) => el.onclick = () => playItem(el.dataset.play));
-    grid.querySelectorAll("[data-queue]").forEach((el) => el.onclick = () => {
-      if (!queue.includes(el.dataset.queue)) queue.push(el.dataset.queue);
-      renderExplore();
-      toast("Añadido a la cola");
-    });
+    grid.querySelectorAll("[data-queue]").forEach((el) => el.onclick = () => { if (!queue.includes(el.dataset.queue)) queue.push(el.dataset.queue); renderExplore(); toast("Añadido a la cola"); });
     grid.querySelectorAll("[data-dl]").forEach((el) => el.onclick = () => downloadItem(el.dataset.dl));
     grid.querySelectorAll("[data-share]").forEach((el) => el.onclick = () => openShareForItem(el.dataset.share));
   }
-
   function renderExplore() {
     const map = {};
-    state.items.forEach((it) => {
-      const c = it.creator || "Anónimo";
-      if (!map[c]) map[c] = { name: c, views: 0, stars: 0, count: 0 };
-      map[c].views += Number(it.views || 0);
-      map[c].stars += Number((it.reactions && it.reactions.star) || 0);
-      map[c].count += 1;
-    });
+    state.items.forEach((it) => { const c = it.creator || "Anónimo"; if (!map[c]) map[c] = { name: c, views: 0, stars: 0 }; map[c].views += Number(it.views || 0); map[c].stars += Number((it.reactions && it.reactions.star) || 0); });
     const list = Object.values(map).sort((a, b) => (b.views + b.stars * 5) - (a.views + a.stars * 5));
-    $("creatorsList").innerHTML = list.map((c, i) => `
-      <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;">
-        <span><b>#${i + 1}</b> ${escapeHtml(c.name)}</span>
-        <span class="muted">${c.views} vistas · ${c.stars} ⭐</span>
-      </div>
-    `).join("");
-
-    if (!queue.length) {
-      $("queueList").innerHTML = "Sin pistas en cola. Pulsa <b>+ Cola</b> en cualquier tarjeta.";
-    } else {
-      $("queueList").innerHTML = queue.map((id, idx) => {
-        const it = state.items.find((x) => x.id === id);
-        if (!it) return "";
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;">
-          <span>${idx + 1}. ${escapeHtml(it.title)}</span>
-          <button type="button" class="ctrl-btn" data-qplay="${id}">▶</button>
-        </div>`;
-      }).join("");
-      $("queueList").querySelectorAll("[data-qplay]").forEach((b) => b.onclick = () => playItem(b.dataset.qplay));
-    }
+    $("creatorsList").innerHTML = list.map((c, i) => `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.86rem;"><span><b>#${i + 1}</b> ${esc(c.name)}</span><span class="muted">${c.views} vistas · ${c.stars} ⭐</span></div>`).join("");
+    $("queueList").innerHTML = !queue.length ? "Sin pistas en cola. Pulsa <b>+ Cola</b> en cualquier tarjeta." : queue.map((id, idx) => { const it = state.items.find((x) => x.id === id); return it ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;"><span>${idx + 1}. ${esc(it.title)}</span><button type="button" class="ctrl-btn" data-qplay="${id}">▶</button></div>` : ""; }).join("");
+    $("queueList").querySelectorAll("[data-qplay]").forEach((b) => b.onclick = () => playItem(b.dataset.qplay));
   }
-
   function renderTickets() {
     const wrap = $("ticketsList");
-    if (!state.tickets.length) {
-      wrap.innerHTML = `<div class="panel-box muted">Aún no has generado boletos.</div>`;
-      return;
-    }
-    wrap.innerHTML = state.tickets.map((t) => `
-      <div class="ticket-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>${escapeHtml(t.event)}</b>
-          <span style="font-size:0.72rem;color:${t.redeemed ? "#ef4444" : "#10b981"};font-weight:700;">${t.redeemed ? "CANJEADO" : "ACTIVO"}</span>
-        </div>
-        <div class="ticket-code">${escapeHtml(t.code)}</div>
-        <div class="muted" style="margin-bottom:8px;">Titular: ${escapeHtml(t.holder)} · ${new Date(t.createdAt).toLocaleDateString()}</div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="ctrl-btn" data-tdownload="${t.code}">⬇ .txt</button>
-          <button type="button" class="ctrl-btn" data-twa="${t.code}">WhatsApp</button>
-        </div>
-      </div>
-    `).join("");
-
-wrap.querySelectorAll("[data-tdownload]").forEach((b) => b.onclick = () => {
-      const t = state.tickets.find((x) => x.code === b.dataset.tdownload);
-      if (!t) return;
-      const blob = new Blob([`BOLETO DIGITAL STAR MUSIC\nEvento: ${t.event}\nTitular: ${t.holder}\nCódigo: ${t.code}\nEstado: ${t.redeemed ? "CANJEADO" : "ACTIVO"}\n`], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${t.code}.txt`;
-      a.click();
+    if (!state.tickets.length) { wrap.innerHTML = `<div class="panel-box muted">Aún no has generado boletos.</div>`; return; }
+    wrap.innerHTML = state.tickets.map((t) => `<div class="ticket-card"><div style="display:flex;justify-content:space-between;"><b>${esc(t.event)}</b><span style="font-size:0.72rem;color:${t.redeemed ? "#ef4444" : "#10b981"};font-weight:700;">${t.redeemed ? "CANJEADO" : "ACTIVO"}</span></div><div class="ticket-code">${esc(t.code)}</div><div class="muted" style="margin-bottom:8px;">Titular: ${esc(t.holder)} · ${new Date(t.createdAt).toLocaleDateString()}</div><div style="display:flex;gap:6px;"><button type="button" class="ctrl-btn" data-tdownload="${t.code}">⬇ .txt</button><button type="button" class="ctrl-btn" data-twa="${t.code}">WhatsApp</button></div></div>`).join("");
+    wrap.querySelectorAll("[data-tdownload]").forEach((b) => b.onclick = () => {
+      const t = state.tickets.find((x) => x.code === b.dataset.tdownload); if (!t) return;
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`BOLETO DIGITAL STAR MUSIC\nEvento: ${t.event}\nTitular: ${t.holder}\nCódigo: ${t.code}\nEstado: ${t.redeemed ? "CANJEADO" : "ACTIVO"}\n`], { type: "text/plain" }));
+      a.download = `${t.code}.txt`; a.click();
     });
     wrap.querySelectorAll("[data-twa]").forEach((b) => b.onclick = () => {
-      const t = state.tickets.find((x) => x.code === b.dataset.twa);
-      if (!t) return;
-      const txt = encodeURIComponent(`🎟 Boleto Star Music\nEvento: ${t.event}\nTitular: ${t.holder}\nCódigo: ${t.code}`);
-      window.open(`https://wa.me/?text=${txt}`, "_blank");
+      const t = state.tickets.find((x) => x.code === b.dataset.twa); if (!t) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(`🎟 Boleto Star Music\nEvento: ${t.event}\nTitular: ${t.holder}\nCódigo: ${t.code}`)}`, "_blank");
     });
   }
-
   function renderReactionsForCurrent() {
-    const it = state.items.find((x) => x.id === currentId);
-    const bar = $("watchReactions");
+    const it = state.items.find((x) => x.id === currentId); const bar = $("watchReactions");
     if (!it) { bar.innerHTML = ""; return; }
     if (!it.reactions) it.reactions = {};
-    bar.innerHTML = REACTIONS.map((r) => `
-      <button type="button" class="react-btn ${r.key === "star" ? "star-btn" : ""}" data-react="${r.key}">
-        <span>${r.emoji}</span><span>${r.label}</span><b>${it.reactions[r.key] || 0}</b>
-      </button>
-    `).join("");
-    bar.querySelectorAll("[data-react]").forEach((b) => b.onclick = () => {
-      const k = b.dataset.react;
-      it.reactions[k] = (it.reactions[k] || 0) + 1;
-      saveState();
-      renderReactionsForCurrent();
-      renderFeed();
-      renderExplore();
-      toast(`Reacción: ${k === "star" ? "⭐ Star" : "enviada"}`);
-    });
+    bar.innerHTML = REACTIONS.map((r) => `<button type="button" class="react-btn ${r.key === "star" ? "star-btn" : ""}" data-react="${r.key}"><span>${r.emoji}</span><span>${r.label}</span><b>${it.reactions[r.key] || 0}</b></button>`).join("");
+    bar.querySelectorAll("[data-react]").forEach((b) => b.onclick = () => { const k = b.dataset.react; it.reactions[k] = (it.reactions[k] || 0) + 1; saveState(); renderReactionsForCurrent(); renderFeed(); renderExplore(); toast("Reacción enviada"); });
   }
-
   function renderAll() {
-    renderHeader();
-    renderSections();
-    renderAd();
-    renderFeed();
-    renderExplore();
-    renderTickets();
-    renderReactionsForCurrent();
-    if (user) {
-      $("profileNameInput").value = user.name || "";
-      $("profileEmailInput").value = user.email || "";
-      $("ticketHolderInput").value = user.name || "";
-    }
+    renderHeader(); renderSections(); renderAd(); renderFeed(); renderExplore(); renderTickets(); renderReactionsForCurrent();
+    if (user) { $("profileNameInput").value = user.name || ""; $("profileEmailInput").value = user.email || ""; $("ticketHolderInput").value = user.name || ""; }
   }
 
-  // ===== REPRODUCTOR =====
-  function getActiveMediaEl() {
-    const it = state.items.find((x) => x.id === currentId);
-    return (it && it.type === "video") ? $("watchVideo") : $("watchAudio");
-  }
-
+const getActiveMediaEl = () => { const it = state.items.find((x) => x.id === currentId); return (it && it.type === "video") ? $("watchVideo") : $("watchAudio"); };
   async function resolveUrl(it) {
     if (it.url && !it.url.startsWith("idb://")) return it.url;
     if (localBlobUrls.has(it.id)) return localBlobUrls.get(it.id);
-    const blob = await getLocalFile(it.id);
-    if (blob) {
-      const u = URL.createObjectURL(blob);
-      localBlobUrls.set(it.id, u);
-      return u;
-    }
-    return null;
+    const blob = await getLocalFile(it.id); if (!blob) return null;
+    const u = URL.createObjectURL(blob); localBlobUrls.set(it.id, u); return u;
   }
-
   async function playItem(id) {
-    const it = state.items.find((x) => x.id === id);
-    if (!it) return;
-    currentId = id;
-    it.views = (it.views || 0) + 1;
-    saveState();
-
-    const vid = $("watchVideo");
-    const aud = $("watchAudio");
-    const cov = $("watchCover");
+    const it = state.items.find((x) => x.id === id); if (!it) return;
+    currentId = id; it.views = (it.views || 0) + 1; saveState();
+    const vid = $("watchVideo"), aud = $("watchAudio"), cov = $("watchCover");
     vid.pause(); aud.pause();
-
-    const src = await resolveUrl(it);
-    if (!src) {
-      toast("Archivo local no disponible en este dispositivo.");
-      return;
-    }
-
-    $("watchCard").classList.add("active");
-    $("miniPlayer").classList.add("active");
-    $("watchTitle").textContent = it.title;
-    $("miniTitle").textContent = it.title;
-    $("watchCreator").textContent = `Creador: ${it.creator || "Anónimo"}`;
-    $("watchSection").textContent = `Sección: ${it.section || "General"}`;
+    const src = await resolveUrl(it); if (!src) return toast("Archivo local no disponible en este dispositivo.");
+    $("watchCard").classList.add("active"); $("miniPlayer").classList.add("active");
+    $("watchTitle").textContent = it.title; $("miniTitle").textContent = it.title;
+    $("watchCreator").textContent = `Creador: ${it.creator || "Anónimo"}`; $("watchSection").textContent = `Sección: ${it.section || "General"}`;
     $("watchViews").textContent = `${it.views} reproducciones (viral)`;
-    $("miniThumb").src = it.cover || DEFAULT_COVER;
-    cov.src = it.cover || DEFAULT_COVER;
-    cov.onload = () => updateAmbient(cov);
-
-    if (it.type === "video") {
-      cov.classList.add("hidden");
-      vid.classList.remove("hidden");
-      vid.src = src;
-      vid.volume = Number($("volBar").value);
-      vid.play().catch(() => {});
-    } else {
-      vid.classList.add("hidden");
-      cov.classList.remove("hidden");
-      aud.src = src;
-      aud.volume = Number($("volBar").value);
-      aud.play().catch(() => {});
-    }
-
-    updatePlayButtons(true);
-    renderReactionsForCurrent();
-    renderFeed();
-    renderExplore();
-
+    $("miniThumb").src = it.cover || DEFAULT_COVER; cov.src = it.cover || DEFAULT_COVER; cov.onload = () => updateAmbient(cov);
+    if (it.type === "video") { cov.classList.add("hidden"); vid.classList.remove("hidden"); vid.src = src; vid.volume = Number($("volBar").value); vid.play().catch(() => {}); }
+    else { vid.classList.add("hidden"); cov.classList.remove("hidden"); aud.src = src; aud.volume = Number($("volBar").value); aud.play().catch(() => {}); }
+    updatePlayButtons(true); renderReactionsForCurrent(); renderFeed(); renderExplore();
     if ("mediaSession" in navigator) {
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: it.title,
-        artist: it.creator || "Star Music",
-        album: it.section || "Star Music"
-      });
-      navigator.mediaSession.setActionHandler("previoustrack", () => playPrev());
-      navigator.mediaSession.setActionHandler("nexttrack", () => playNext());
-      navigator.mediaSession.setActionHandler("play", () => togglePlay());
-      navigator.mediaSession.setActionHandler("pause", () => togglePlay());
+      navigator.mediaSession.metadata = new MediaMetadata({ title: it.title, artist: it.creator || "Star Music", album: it.section || "Star Music" });
+      navigator.mediaSession.setActionHandler("previoustrack", playPrev);
+      navigator.mediaSession.setActionHandler("nexttrack", playNext);
+      navigator.mediaSession.setActionHandler("play", togglePlay);
+      navigator.mediaSession.setActionHandler("pause", togglePlay);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+  const updatePlayButtons = (playing) => { $("btnPlayPause").textContent = playing ? "⏸" : "▶"; $("miniPlay").textContent = playing ? "⏸" : "▶"; };
+  function togglePlay() { if (!currentId && state.items.length) return playItem(state.items[0].id); const m = getActiveMediaEl(); if (m.paused) { m.play().catch(() => {}); updatePlayButtons(true); } else { m.pause(); updatePlayButtons(false); } }
+  function playNext() { if (queue.length) return playItem(queue.shift()); if (!state.items.length) return; if (isShuffle) return playItem(state.items[Math.floor(Math.random() * state.items.length)].id); const idx = state.items.findIndex((x) => x.id === currentId); playItem(state.items[(idx + 1) % state.items.length].id); }
+  function playPrev() { if (!state.items.length) return; const idx = state.items.findIndex((x) => x.id === currentId); playItem(state.items[(idx - 1 + state.items.length) % state.items.length].id); }
+  async function downloadItem(id) { const it = state.items.find((x) => x.id === id); const src = it && await resolveUrl(it); if (!src) return toast("No hay archivo para descargar."); const a = document.createElement("a"); a.href = src; a.download = `${it.title.replace(/[^\w\-]+/g, "_")}.${it.type === "video" ? "mp4" : "mp3"}`; a.click(); toast("Descarga iniciada"); }
+  function openShareForItem(id) { const it = state.items.find((x) => x.id === id) || state.items.find((x) => x.id === currentId); sharePayload = { title: it ? it.title : state.brandName, text: it ? `Escucha/mira "${it.title}" por ${it.creator} en ${state.brandName}` : `Visita ${state.brandName}`, url: location.href.split("#")[0] }; $("sharePreview").textContent = `${sharePayload.text} — ${sharePayload.url}`; $("shareModal").classList.add("open"); }
+  function switchTab(tab) { ["home", "explore", "tickets", "profile"].forEach((t) => $("view" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab)); document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab)); if (tab === "profile") updateStorageInfo(); }
 
-  function updatePlayButtons(playing) {
-    $("btnPlayPause").textContent = playing ? "⏸" : "▶";
-    $("miniPlay").textContent = playing ? "⏸" : "▶";
-  }
-
-  function togglePlay() {
-    if (!currentId && state.items.length) return playItem(state.items[0].id);
-    const m = getActiveMediaEl();
-    if (m.paused) { m.play().catch(() => {}); updatePlayButtons(true); }
-    else { m.pause(); updatePlayButtons(false); }
-  }
-
-  function playNext() {
-    if (queue.length) {
-      const nextId = queue.shift();
-      renderExplore();
-      return playItem(nextId);
-    }
-    if (!state.items.length) return;
-    if (isShuffle) {
-      const r = Math.floor(Math.random() * state.items.length);
-      return playItem(state.items[r].id);
-    }
-    const idx = state.items.findIndex((x) => x.id === currentId);
-    const next = state.items[(idx + 1) % state.items.length];
-    playItem(next.id);
-  }
-
-  function playPrev() {
-    if (!state.items.length) return;
-    const idx = state.items.findIndex((x) => x.id === currentId);
-    const prev = state.items[(idx - 1 + state.items.length) % state.items.length];
-    playItem(prev.id);
-  }
-
-  async function downloadItem(id) {
-    const it = state.items.find((x) => x.id === id);
-    if (!it) return;
-    const src = await resolveUrl(it);
-    if (!src) return toast("No hay archivo para descargar.");
-    const a = document.createElement("a");
-    a.href = src;
-    a.download = `${it.title.replace(/[^\w\-]+/g, "_")}.${it.type === "video" ? "mp4" : "mp3"}`;
-    a.click();
-    toast("Descarga iniciada");
-  }
-
-  function openShareForItem(id) {
-    const it = state.items.find((x) => x.id === id) || state.items.find((x) => x.id === currentId);
-    const base = location.href.split("#")[0];
-    sharePayload = {
-      title: it ? it.title : state.brandName,
-      text: it ? `Escucha/mira "${it.title}" por ${it.creator} en ${state.brandName}` : `Visita ${state.brandName}`,
-      url: base
-    };
-    $("sharePreview").textContent = `${sharePayload.text} — ${sharePayload.url}`;
-    openModal("shareModal");
-  }
-
-  function openModal(id) { $(id).classList.add("open"); }
-  function closeModal(id) { $(id).classList.remove("open"); }
-
-  // ===== TABS =====
-  function switchTab(tab) {
-    ["home", "explore", "tickets", "profile"].forEach((t) => {
-      const sec = $("view" + t.charAt(0).toUpperCase() + t.slice(1));
-      if (sec) sec.classList.toggle("hidden", t !== tab);
-    });
-    document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tab);
-    });
-    if (tab === "profile") updateStorageInfo();
-  }
-
-// ===== INIT EVENTOS =====
   document.addEventListener("DOMContentLoaded", async () => {
-    db = await openIDB();
-    renderAll();
-    pullFirebase();
+    db = await openIDB(); renderAll(); pullFirebase();
+    if (!user) $("onboardModal").classList.add("open");
 
-    if (!user) openModal("onboardModal");
-
-    // 12 TOQUES EN EL LOGO (ADMIN OCULTO)
-    let taps = 0;
-    let tapTimer = null;
+    let taps = 0, tapTimer = null;
     $("starLogoTrigger").addEventListener("click", (e) => {
-      e.preventDefault();
-      taps++;
-      clearTimeout(tapTimer);
-      tapTimer = setTimeout(() => { taps = 0; }, 2800);
-      if (taps >= 12) {
-        taps = 0;
-        clearTimeout(tapTimer);
-        $("adminLoginView").classList.remove("hidden");
-        $("adminPanelView").classList.add("hidden");
-        $("adminPassInput").value = "";
-        openModal("adminModal");
-      }
+      e.preventDefault(); taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { taps = 0; }, 2800);
+      if (taps >= 12) { taps = 0; clearTimeout(tapTimer); $("adminLoginView").classList.remove("hidden"); $("adminPanelView").classList.add("hidden"); $("adminPassInput").value = ""; $("adminModal").classList.add("open"); }
     });
+    $("btnAddContent").addEventListener("click", (e) => { e.preventDefault(); $("uploadModal").classList.add("open"); });
+    document.querySelectorAll("[data-close]").forEach((b) => b.onclick = () => $(b.dataset.close).classList.remove("open"));
+    document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach((b) => b.onclick = () => switchTab(b.dataset.tab));
+    $("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderFeed(); });
 
-    // BOTÓN + (SUBIR)
-    $("btnAddContent").addEventListener("click", (e) => {
-      e.preventDefault();
-      openModal("uploadModal");
-    });
-
-    // CERRAR MODALES
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.dataset.close));
-    });
-
-    // TABS INFERIORES
-    document.querySelectorAll(".bottom-nav .nav-btn[data-tab]").forEach((b) => {
-      b.addEventListener("click", () => switchTab(b.dataset.tab));
-    });
-
-    // BUSCADOR
-    $("searchInput").addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderFeed();
-    });
-
-    // CONTROLES DE REPRODUCCIÓN
     ["watchAudio", "watchVideo"].forEach((id) => {
       const m = $(id);
-      m.addEventListener("timeupdate", () => {
-        if (m !== getActiveMediaEl()) return;
-        $("timeCur").textContent = fmtTime(m.currentTime);
-        $("timeDur").textContent = fmtTime(m.duration);
-        if (m.duration) $("seekBar").value = (m.currentTime / m.duration) * 100;
-      });
-      m.addEventListener("ended", () => {
-        if (isRepeat) { m.currentTime = 0; m.play().catch(() => {}); }
-        else playNext();
-      });
-      m.addEventListener("play", () => updatePlayButtons(true));
-      m.addEventListener("pause", () => updatePlayButtons(false));
+      m.addEventListener("timeupdate", () => { if (m !== getActiveMediaEl()) return; $("timeCur").textContent = fmtTime(m.currentTime); $("timeDur").textContent = fmtTime(m.duration); if (m.duration) $("seekBar").value = (m.currentTime / m.duration) * 100; });
+      m.addEventListener("ended", () => { if (isRepeat) { m.currentTime = 0; m.play().catch(() => {}); } else playNext(); });
+      m.addEventListener("play", () => updatePlayButtons(true)); m.addEventListener("pause", () => updatePlayButtons(false));
     });
-    $("btnPlayPause").onclick = togglePlay;
-    $("miniPlay").onclick = togglePlay;
-    $("btnPrev").onclick = playPrev;
-    $("miniPrev").onclick = playPrev;
-    $("btnNext").onclick = playNext;
-    $("miniNext").onclick = playNext;
+    $("btnPlayPause").onclick = togglePlay; $("miniPlay").onclick = togglePlay;
+    $("btnPrev").onclick = playPrev; $("miniPrev").onclick = playPrev;
+    $("btnNext").onclick = playNext; $("miniNext").onclick = playNext;
     $("miniOpenWatch").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-    $("btnShuffle").onclick = () => {
-      isShuffle = !isShuffle;
-      $("btnShuffle").classList.toggle("on", isShuffle);
-      toast(isShuffle ? "Aleatorio activado" : "Aleatorio desactivado");
-    };
-    $("btnRepeat").onclick = () => {
-      isRepeat = !isRepeat;
-      $("btnRepeat").classList.toggle("on", isRepeat);
-      toast(isRepeat ? "Repetir 1 activado" : "Repetir desactivado");
-    };
-    $("seekBar").addEventListener("input", (e) => {
-      const m = getActiveMediaEl();
-      if (m.duration) m.currentTime = (Number(e.target.value) / 100) * m.duration;
-    });
-    $("volBar").addEventListener("input", (e) => {
-      const v = Number(e.target.value);
-      $("watchAudio").volume = v;
-      $("watchVideo").volume = v;
-    });
-    $("btnFullscreen").onclick = () => {
-      const stage = $("watchStage");
-      if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.().catch(() => {});
-    };
+    $("btnShuffle").onclick = () => { isShuffle = !isShuffle; $("btnShuffle").classList.toggle("on", isShuffle); toast(isShuffle ? "Aleatorio activado" : "Aleatorio desactivado"); };
+    $("btnRepeat").onclick = () => { isRepeat = !isRepeat; $("btnRepeat").classList.toggle("on", isRepeat); toast(isRepeat ? "Repetir 1 activado" : "Repetir desactivado"); };
+    $("seekBar").addEventListener("input", (e) => { const m = getActiveMediaEl(); if (m.duration) m.currentTime = (Number(e.target.value) / 100) * m.duration; });
+    $("volBar").addEventListener("input", (e) => { const v = Number(e.target.value); $("watchAudio").volume = v; $("watchVideo").volume = v; });
+    $("btnFullscreen").onclick = () => { const stage = $("watchStage"); if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.().catch(() => {}); };
     $("btnShareCurrent").onclick = () => openShareForItem(currentId);
 
-    // COMPARTIR
     $("btnShareWA").onclick = () => window.open(`https://wa.me/?text=${encodeURIComponent(sharePayload.text + " " + sharePayload.url)}`, "_blank");
-    $("btnShareCopy").onclick = async () => {
-      try { await navigator.clipboard.writeText(`${sharePayload.text} ${sharePayload.url}`); toast("Enlace copiado"); }
-      catch { toast("No se pudo copiar"); }
-    };
-    $("btnShareNative").onclick = async () => {
-      if (navigator.share) {
-        try { await navigator.share(sharePayload); } catch {}
-      } else {
-        toast("Usa WhatsApp o Copiar enlace");
-      }
-    };
+    $("btnShareCopy").onclick = async () => { try { await navigator.clipboard.writeText(`${sharePayload.text} ${sharePayload.url}`); toast("Enlace copiado"); } catch { toast("No se pudo copiar"); } };
+    $("btnShareNative").onclick = async () => { if (navigator.share) { try { await navigator.share(sharePayload); } catch {} } else toast("Usa WhatsApp o Copiar enlace"); };
 
-    // GESTOS EN MINI PLAYER
-    let touchX = 0, touchY = 0;
-    $("miniPlayer").addEventListener("touchstart", (e) => {
-      touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
-    }, { passive: true });
-    $("miniPlayer").addEventListener("touchend", (e) => {
-      const dx = e.changedTouches[0].clientX - touchX;
-      const dy = e.changedTouches[0].clientY - touchY;
-      if (dy < -45) window.scrollTo({ top: 0, behavior: "smooth" });
-      else if (dx < -60) playNext();
-      else if (dx > 60) playPrev();
-    }, { passive: true });
+    let tx = 0, ty = 0;
+    $("miniPlayer").addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    $("miniPlayer").addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; if (dy < -45) window.scrollTo({ top: 0, behavior: "smooth" }); else if (dx < -60) playNext(); else if (dx > 60) playPrev(); }, { passive: true });
 
-    // PUBLICAR CONTENIDO
     $("btnPublishMedia").onclick = async () => {
-      const title = $("upTitle").value.trim();
-      const type = $("upType").value;
-      const section = $("upSection").value || "Música";
-      const file = $("upFile").files[0];
-      const urlInput = $("upUrl").value.trim();
-      const cover = $("upCover").value.trim() || DEFAULT_COVER;
-      if (!title) return toast("Escribe un título");
-      if (!file && !urlInput) return toast("Selecciona un archivo o pega un enlace MP3/MP4");
-
-      const id = "item-" + Date.now();
-      let mediaUrl = urlInput;
-      if (file) {
-        await putLocalFile(id, file);
-        mediaUrl = urlInput || `idb://${id}`;
-      }
-      state.items.unshift({
-        id, title, type, section,
-        creator: (user && user.name) ? user.name : "Invitado",
-        url: mediaUrl,
-        cover,
-        views: 0,
-        reactions: {},
-        createdAt: Date.now()
-      });
-      saveState();
-      renderAll();
-      closeModal("uploadModal");
-      $("upTitle").value = ""; $("upUrl").value = ""; $("upCover").value = ""; $("upFile").value = "";
-      toast("Publicado en Star Music");
+      const title = $("upTitle").value.trim(), type = $("upType").value, section = $("upSection").value || "Música", file = $("upFile").files[0], urlInput = $("upUrl").value.trim(), cover = $("upCover").value.trim() || DEFAULT_COVER;
+      if (!title) return toast("Escribe un título"); if (!file && !urlInput) return toast("Selecciona un archivo o pega un enlace MP3/MP4");
+      const id = "item-" + Date.now(); let mediaUrl = urlInput;
+      if (file) { await putLocalFile(id, file); mediaUrl = urlInput || `idb://${id}`; }
+      state.items.unshift({ id, title, type, section, creator: (user && user.name) || "Invitado", url: mediaUrl, cover, views: 0, reactions: {}, createdAt: Date.now() });
+      saveState(); renderAll(); $("uploadModal").classList.remove("open");
+      $("upTitle").value = ""; $("upUrl").value = ""; $("upCover").value = ""; $("upFile").value = ""; toast("Publicado en Star Music");
     };
 
-    // BOLETOS
     $("btnCreateTicket").onclick = () => {
-      const ev = $("ticketEventInput").value.trim() || "Star Music Live Pass";
-      const holder = $("ticketHolderInput").value.trim() || (user && user.name) || "Invitado";
-      const code = "STAR-" + Math.random().toString(36).substring(2, 8).toUpperCase();
-      state.tickets.unshift({ code, event: ev, holder, redeemed: false, createdAt: Date.now() });
-      saveState();
-      renderTickets();
-      toast(`Boleto ${code} generado`);
+      const ev = $("ticketEventInput").value.trim() || "Star Music Live Pass", holder = $("ticketHolderInput").value.trim() || (user && user.name) || "Invitado", code = "STAR-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      state.tickets.unshift({ code, event: ev, holder, redeemed: false, createdAt: Date.now() }); saveState(); renderTickets(); toast(`Boleto ${code} generado`);
     };
 
-    // ONBOARDING / PERFIL
-    $("btnObSave").onclick = () => {
-      const name = $("obName").value.trim() || "Usuario Star";
-      const email = $("obEmail").value.trim();
-      saveUser({ name, email });
-      renderAll();
-      closeModal("onboardModal");
-      toast(`Bienvenido, ${name}`);
-    };
-    $("btnObGuest").onclick = () => {
-      saveUser({ name: "Invitado", email: "" });
-      renderAll();
-      closeModal("onboardModal");
-    };
-    $("btnSaveProfile").onclick = () => {
-      saveUser({ name: $("profileNameInput").value.trim() || "Usuario Star", email: $("profileEmailInput").value.trim() });
-      renderAll();
-      toast("Perfil actualizado");
-    };
-    $("btnFreeLocal").onclick = async () => {
-      await clearLocalFiles();
-      toast("Copias locales liberadas");
-    };
+    $("btnObSave").onclick = () => { saveUser({ name: $("obName").value.trim() || "Usuario Star", email: $("obEmail").value.trim() }); renderAll(); $("onboardModal").classList.remove("open"); };
+    $("btnObGuest").onclick = () => { saveUser({ name: "Invitado", email: "" }); renderAll(); $("onboardModal").classList.remove("open"); };
+    $("btnSaveProfile").onclick = () => { saveUser({ name: $("profileNameInput").value.trim() || "Usuario Star", email: $("profileEmailInput").value.trim() }); renderAll(); toast("Perfil actualizado"); };
+    $("btnFreeLocal").onclick = async () => { await clearLocalFiles(); toast("Copias locales liberadas"); };
 
-// SALIR DE STAR
-    const handleExit = () => {
-      if (confirm("¿Está seguro que desea salir de Star?")) {
-        $("watchAudio").pause();
-        $("watchVideo").pause();
-        $("exitScreen").classList.add("open");
-      }
-    };
-    $("btnExitTop").onclick = handleExit;
-    $("btnExitProfile").onclick = handleExit;
-    $("btnReenter").onclick = () => $("exitScreen").classList.remove("open");
+    const handleExit = () => { if (confirm("¿Está seguro que desea salir de Star?")) { $("watchAudio").pause(); $("watchVideo").pause(); $("exitScreen").classList.add("open"); } };
+    $("btnExitTop").onclick = handleExit; $("btnExitProfile").onclick = handleExit; $("btnReenter").onclick = () => $("exitScreen").classList.remove("open");
 
-    // ADMIN LOGIN / RECUPERACIÓN / GESTIÓN
     $("btnAdminLogin").onclick = () => {
       if ($("adminPassInput").value === state.adminPass) {
-        $("adminLoginView").classList.add("hidden");
-        $("adminPanelView").classList.remove("hidden");
-        $("admBrandName").value = state.brandName;
-        $("admFirebaseUrl").value = state.firebaseUrl || DEFAULT_FB;
-        $("admAdTitle").value = state.ad.title || "";
-        $("admAdText").value = state.ad.text || "";
-        $("admAdLink").value = state.ad.link || "";
-      } else {
-        toast("Contraseña incorrecta");
-      }
+        $("adminLoginView").classList.add("hidden"); $("adminPanelView").classList.remove("hidden");
+        $("admBrandName").value = state.brandName; $("admFirebaseUrl").value = state.firebaseUrl || DEFAULT_FB;
+        $("admAdTitle").value = state.ad.title || ""; $("admAdText").value = state.ad.text || ""; $("admAdLink").value = state.ad.link || "";
+      } else toast("Contraseña incorrecta");
     };
-    $("btnAdminRecover").onclick = () => {
-      toast("Solicitud de recuperación enviada al correo administrativo protegido.");
-    };
-    $("btnAddSection").onclick = () => {
-      const s = $("admNewSection").value.trim();
-      if (!s) return;
-      if (!state.sections.includes(s)) state.sections.push(s);
-      $("admNewSection").value = "";
-      saveState();
-      renderSections();
-      toast(`Sección "${s}" agregada`);
-    };
-    $("btnRedeemTicket").onclick = () => {
-      const code = $("admTicketCode").value.trim().toUpperCase();
-      const t = state.tickets.find((x) => x.code === code);
-      if (!t) return toast("Boleto no encontrado");
-      if (t.redeemed) return toast("Este boleto ya fue canjeado");
-      t.redeemed = true;
-      saveState();
-      renderTickets();
-      toast(`Boleto ${code} canjeado`);
-    };
-    $("btnAdminSave").onclick = () => {
-      state.brandName = $("admBrandName").value.trim() || "Star Music";
-      const np = $("admNewPass").value.trim();
-      if (np) state.adminPass = np;
-      state.firebaseUrl = $("admFirebaseUrl").value.trim() || DEFAULT_FB;
-      state.ad = {
-        title: $("admAdTitle").value.trim() || "Publicidad Star Music",
-        text: $("admAdText").value.trim(),
-        link: $("admAdLink").value.trim()
-      };
-      saveState(true);
-      renderAll();
-      toast("Cambios guardados y sincronizados");
-    };
-    $("btnExportJson").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "star_music_backup.json";
-      a.click();
-    };
-    $("importJsonInput").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          state = { ...structuredClone(defaultState), ...JSON.parse(r.result) };
-          saveState(true);
-          renderAll();
-          toast("Respaldo importado");
-        } catch { toast("Archivo JSON inválido"); }
-      };
-      r.readAsText(f);
-    });
+    $("btnAdminRecover").onclick = () => toast("Solicitud de recuperación enviada al correo administrativo protegido.");
+    $("btnAddSection").onclick = () => { const s = $("admNewSection").value.trim(); if (!s) return; if (!state.sections.includes(s)) state.sections.push(s); $("admNewSection").value = ""; saveState(); renderSections(); toast(`Sección "${s}" agregada`); };
+    $("btnRedeemTicket").onclick = () => { const code = $("admTicketCode").value.trim().toUpperCase(); const t = state.tickets.find((x) => x.code === code); if (!t) return toast("Boleto no encontrado"); if (t.redeemed) return toast("Este boleto ya fue canjeado"); t.redeemed = true; saveState(); renderTickets(); toast(`Boleto ${code} canjeado`); };
+    $("btnAdminSave").onclick = () => { state.brandName = $("admBrandName").value.trim() || "Star Music"; const np = $("admNewPass").value.trim(); if (np) state.adminPass = np; state.firebaseUrl = $("admFirebaseUrl").value.trim() || DEFAULT_FB; state.ad = { title: $("admAdTitle").value.trim() || "Publicidad Star Music", text: $("admAdText").value.trim(), link: $("admAdLink").value.trim() }; saveState(true); renderAll(); toast("Cambios guardados y sincronizados"); };
+    $("btnExportJson").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" })); a.download = "star_music_backup.json"; a.click(); };
+    $("importJsonInput").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = { ...cloneDefault(), ...JSON.parse(r.result) }; saveState(true); renderAll(); toast("Respaldo importado"); } catch { toast("Archivo JSON inválido"); } }; r.readAsText(f); });
 
-    if (channel) {
-      channel.onmessage = () => {
-        state = loadState();
-        renderAll();
-      };
-    }
+    if (channel) channel.onmessage = () => { state = loadState(); renderAll(); };
   });
 })();
 </script>
