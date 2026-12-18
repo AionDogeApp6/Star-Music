@@ -150,3 +150,52 @@
     }
   </style>
 </head>
+<body class="bg-[#09090b] text-[#f4f4f5] pb-28 md:pb-16">
+
+  <!-- Canvas oculto para extraer color dominante (10x10 px) -->
+  <canvas id="colorExtractorCanvas" width="10" height="10" class="hidden"></canvas>
+
+  <!-- Toast discreto en la parte superior -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 z-[80] -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Barra superior compacta -->
+  <header class="sticky top-0 z-40 h-14 border-b border-white/[0.08] bg-[#09090b]/95 backdrop-blur-md">
+    <div class="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-3 px-3 sm:px-5">
+      <!-- Logo SVG minimalista (12 toques abren Admin oculto) -->
+      <button id="logoTrigger" type="button" class="flex shrink-0 items-center gap-2.5 select-none focus:outline-none group" aria-label="Star Music">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a1a20] border border-white/[0.08] group-active:scale-95 transition-transform">
+          <svg class="h-5 w-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21.5 6.5C16.2 7.1 12 11.6 12 17C12 22.8 16.7 27.5 22.5 27.5C24.3 27.5 26 27 27.5 26.2C25.3 28.6 22.1 30 18.6 30C12 30 6.6 24.6 6.6 18C6.6 11.9 11.2 6.8 17.2 6.1C18.6 5.9 20.1 6.1 21.5 6.5Z" fill="#f4f4f5"/>
+            <path d="M22.5 4L23.9 7.8L27.9 8L24.7 10.5L25.8 14.3L22.5 12L19.2 14.3L20.3 10.5L17.1 8L21.1 7.8L22.5 4Z" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <span id="headerBrandTitle" class="text-[15px] font-bold tracking-tight text-[#f4f4f5] sm:text-base">Star Music</span>
+      </button>
+
+      <!-- Buscador global en tiempo real -->
+      <div class="relative flex-1 max-w-xl">
+        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#a1a1aa]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="globalSearchInput" type="search" placeholder="Buscar canciones, videos, creadores o secciones..." class="w-full rounded-full border border-white/[0.08] bg-[#121216] py-1.5 pl-9 pr-4 text-xs sm:text-sm text-[#f4f4f5] placeholder-[#71717a] outline-none transition focus:border-[#f59e0b]/60 focus:bg-[#1a1a20]" />
+      </div>
+
+      <!-- Acciones derecha -->
+      <div class="flex shrink-0 items-center gap-2">
+        <button id="headerUploadBtn" type="button" class="hidden sm:flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-[#1a1a20] px-3 py-1.5 text-xs font-medium text-[#f4f4f5] hover:bg-[#24242b] transition">
+          <span class="text-[#f59e0b] text-sm font-bold leading-none">+</span>
+          <span>Subir</span>
+        </button>
+        <button id="headerProfileBtn" type="button" class="hidden md:flex items-center gap-2 rounded-full border border-white/[0.08] bg-[#121216] py-1 pl-1 pr-3 text-xs font-medium text-[#f4f4f5] hover:bg-[#1a1a20] transition">
+          <span id="headerAvatar" class="flex h-6 w-6 items-center justify-center rounded-full bg-[#f59e0b]/20 text-[11px] font-bold text-[#f59e0b]">I</span>
+          <span id="headerUserName" class="max-w-[90px] truncate">Invitado</span>
+        </button>
+        <button id="logoutBtn" type="button" class="flex items-center gap-1 rounded-full border border-white/[0.08] bg-[#121216] px-3 py-1.5 text-xs font-medium text-[#a1a1aa] hover:border-rose-500/40 hover:text-rose-300 transition" title="Salir de Star">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="hidden sm:inline">Salir</span>
+        </button>
+      </div>
+    </div>
+  </header>
